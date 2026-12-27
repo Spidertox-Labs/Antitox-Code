@@ -8,42 +8,48 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainScreenViewModelTest {
-  @Test
-  fun uiState_initiallyLoading() = runTest {
-    Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-    try {
-      val viewModel = MainScreenViewModel(FakeMyModelRepository())
-      assertEquals(MainScreenUiState.Loading, viewModel.uiState.first())
-    } finally {
-      Dispatchers.resetMain()
-    }
+  private val testDispatcher = StandardTestDispatcher()
+
+  @Before
+  fun setUp() {
+    Dispatchers.setMain(testDispatcher)
+  }
+
+  @After
+  fun tearDown() {
+    Dispatchers.resetMain()
   }
 
   @Test
-  fun uiState_onItemSaved_isDisplayed() = runTest {
-    Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+  fun uiState_initiallyLoading() = runTest(testDispatcher) {
+    val viewModel = MainScreenViewModel(FakeMyModelRepository())
+    assertEquals(MainScreenUiState.Loading, viewModel.uiState.first())
+  }
+
+  @Test
+  fun uiState_onItemSaved_isDisplayed() = runTest(testDispatcher) {
+    val viewModel = MainScreenViewModel(FakeMyModelRepository())
+    assertEquals(MainScreenUiState.Loading, viewModel.uiState.value)
+    val collectJob = backgroundScope.launch { viewModel.uiState.collect {} }
     try {
-      val viewModel = MainScreenViewModel(FakeMyModelRepository())
-      assertEquals(MainScreenUiState.Loading, viewModel.uiState.value)
-      val collectJob = backgroundScope.launch { viewModel.uiState.collect {} }
-      try {
-        runCurrent()
-        assertEquals(MainScreenUiState.Success(listOf("Sample")), viewModel.uiState.value)
-      } finally {
-        collectJob.cancel()
-      }
+      runCurrent()
+      assertEquals(MainScreenUiState.Success(listOf("Sample")), viewModel.uiState.value)
     } finally {
-      Dispatchers.resetMain()
+      collectJob.cancel()
     }
+    advanceUntilIdle()
   }
 }
 
