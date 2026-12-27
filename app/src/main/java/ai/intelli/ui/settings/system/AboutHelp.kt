@@ -210,7 +210,7 @@ internal fun AppInformation() {
             SettingsDetailRow(details.nativeArchitecture, Build.SUPPORTED_ABIS.firstOrNull() ?: BuildConfig.TARGET_ABI,
                 Modifier.searchableSetting(SettingsSection.ABOUT, L.settings.dialog.nativeArchitecture, keywords = "cpu abi"))
         }
-        SearchableSetting(SettingsSection.ABOUT, "App name preference",
+        SearchableSetting(SettingsSection.ABOUT, L.settings.dialog.appNamePreference,
             keywords = "brand name intelli antitox code choose vote") {
             LaunchedEffect(Unit) { BrandNameChoice.init(context) }
             val selectedBrand by BrandNameChoice.selected.collectAsState()
@@ -226,7 +226,7 @@ internal fun AppInformation() {
                 ) {
                     Icon(Icons.Outlined.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary)
                     Column(Modifier.weight(1f)) {
-                        Text("App name preference", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text(L.settings.dialog.appNamePreference, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                         Text(
                             text = selectedBrand?.label ?: "Choose Intelli AI or AntiTox Code",
                             fontSize = 12.sp,

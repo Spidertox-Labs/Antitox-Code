@@ -10413,6 +10413,7 @@
     "settings.dialog.suspendsAndRequestsYourApprovalBefore": "Suspends and requests your approval before saving document edits.",
     "settings.dialog.tapTypeReadThisPhone": "Tap, type & read this phone",
     "settings.dialog.targetOriginalpath": "Target: {originalPath}",
+    "settings.dialog.appNamePreference": "App name preference",
     "settings.dialog.spidertoxLabs": "SpiderTox Labs",
     "settings.dialog.telegram": "Telegram",
     "settings.dialog.telemetryCrashDiagnostics": "Telemetry & Crash Diagnostics",
