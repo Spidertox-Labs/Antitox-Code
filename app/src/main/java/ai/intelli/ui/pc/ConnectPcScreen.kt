@@ -139,7 +139,7 @@ fun ConnectPcScreen(onTerminal: () -> Unit) {
                 modifier = Modifier.searchableSetting(
                     SettingsSection.CONNECT_PC, L.pc.connectPc.connectToPc, hint = L.pc.connectPc.useTheAgentsRunningOnYour,
                     keywords = "vscode computer desktop remote ssh"
-                ).toggleRowSemantics(enabled, onToggleEnabled)
+                ).clickable { onToggleEnabled(!enabled) }.toggleRowSemantics(enabled, onToggleEnabled)
             ) {
                 Icon(Icons.Outlined.Computer, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(16.dp))
@@ -151,7 +151,7 @@ fun ConnectPcScreen(onTerminal: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Switch(checked = enabled, onCheckedChange = null, modifier = Modifier.mergedIntoRow())
+                Switch(checked = enabled, onCheckedChange = onToggleEnabled, modifier = Modifier.mergedIntoRow())
             }
             if (!enabled) Hint(L.pc.connectPc.turningThisOnAddsAPc)
         }

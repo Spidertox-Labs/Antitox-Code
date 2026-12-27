@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import ai.intelli.ui.settings.components.*
 import ai.intelli.ui.components.mergedIntoRow
 import ai.intelli.ui.components.toggleRowSemantics
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -153,8 +154,8 @@ internal fun ServerDraft.Profiles() {
                     OutlinedTextField(profileName, { profileName = it }, label = { Text(L.settings.serversSettings.profileName) }, singleLine = true, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth())
                     if (remote) {
                         Spacer(Modifier.height(8.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.toggleRowSemantics(profileWithSecrets, { profileWithSecrets = it }, role = Role.Checkbox)) {
-                            androidx.compose.material3.Checkbox(checked = profileWithSecrets, onCheckedChange = null, modifier = Modifier.mergedIntoRow())
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { profileWithSecrets = !profileWithSecrets }.toggleRowSemantics(profileWithSecrets, { profileWithSecrets = it }, role = Role.Checkbox)) {
+                            androidx.compose.material3.Checkbox(checked = profileWithSecrets, onCheckedChange = { profileWithSecrets = it }, modifier = Modifier.mergedIntoRow())
                             Column {
                                 Text(L.settings.serversSettings.includeSshPasswordAndKey, fontSize = 13.sp)
                                 Text(L.settings.serversSettings.offByDefaultAnyoneUsingThis, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
@@ -199,8 +200,8 @@ internal fun ServerDraft.Profiles() {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     if (remote) {
                         Spacer(Modifier.height(8.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.toggleRowSemantics(profileWithSecrets, { profileWithSecrets = it }, role = Role.Checkbox)) {
-                            androidx.compose.material3.Checkbox(checked = profileWithSecrets, onCheckedChange = null, modifier = Modifier.mergedIntoRow())
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { profileWithSecrets = !profileWithSecrets }.toggleRowSemantics(profileWithSecrets, { profileWithSecrets = it }, role = Role.Checkbox)) {
+                            androidx.compose.material3.Checkbox(checked = profileWithSecrets, onCheckedChange = { profileWithSecrets = it }, modifier = Modifier.mergedIntoRow())
                             Column {
                                 Text(L.settings.serversSettings.includeSshPasswordAndKey, fontSize = 13.sp)
                                 Text(L.settings.serversSettings.offByDefaultAnyoneUsingThis, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
