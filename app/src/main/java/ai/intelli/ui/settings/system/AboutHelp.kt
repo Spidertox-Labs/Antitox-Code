@@ -26,11 +26,14 @@ import ai.intelli.R
 import ai.intelli.data.remote.BridgeInfo
 import ai.intelli.telemetry.IntelliTelemetry
 import ai.intelli.telemetry.TelemetryPreference
+import ai.intelli.ui.branding.BrandNameChoice
+import ai.intelli.ui.branding.BrandNameChoiceDialog
 import ai.intelli.ui.settings.home.DirectoryLinks
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -85,7 +88,9 @@ internal fun AboutHelp(support: Boolean, open: (SettingsSection) -> Unit) {
         ConnectionColumn {
             SettingsCardRow {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val appName = stringResource(R.string.app_name)
+                    LaunchedEffect(Unit) { BrandNameChoice.init(context) }
+                    val selectedBrand by BrandNameChoice.selected.collectAsState()
+                    val appName = selectedBrand?.label ?: stringResource(R.string.app_name)
                     ai.intelli.ui.components.AppIconImage(
                         contentDescription = appName,
                         modifier = Modifier
@@ -205,6 +210,39 @@ internal fun AppInformation() {
             SettingsDetailRow(details.nativeArchitecture, Build.SUPPORTED_ABIS.firstOrNull() ?: BuildConfig.TARGET_ABI,
                 Modifier.searchableSetting(SettingsSection.ABOUT, L.settings.dialog.nativeArchitecture, keywords = "cpu abi"))
         }
+        SearchableSetting(SettingsSection.ABOUT, "App name preference",
+            keywords = "brand name intelli antitox code choose vote") {
+            LaunchedEffect(Unit) { BrandNameChoice.init(context) }
+            val selectedBrand by BrandNameChoice.selected.collectAsState()
+            var showBrandDialog by remember { mutableStateOf(false) }
+            SettingsCardRow {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showBrandDialog = true }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(Icons.Outlined.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f)) {
+                        Text("App name preference", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text(
+                            text = selectedBrand?.label ?: "Choose Intelli AI or AntiTox Code",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (showBrandDialog) {
+                BrandNameChoiceDialog(
+                    source = "settings",
+                    onDismiss = { showBrandDialog = false }
+                )
+            }
+        }
         SearchableSetting(SettingsSection.ABOUT, L.settings.dialog.telemetryCrashDiagnostics,
             keywords = "posthog analytics telemetry crash diagnostics privacy opt out") {
             val telemetryEnabled by TelemetryPreference.enabled.collectAsState()
@@ -223,8 +261,8 @@ internal fun AppInformation() {
                     link(details.spidertoxLabs, "https://spidertox-labs.pages.dev/", Icons.Outlined.Language),
                     link(details.discordCommunity, stringResource(R.string.discord_invite_url), Icons.Outlined.Forum),
                     link(details.telegram, stringResource(R.string.telegram_url), Icons.AutoMirrored.Outlined.Send),
-                    link(details.githubRepository, "https://github.com/spidertox/Intelli", Icons.Outlined.Code),
-                    link(details.releaseChangelogs, "https://github.com/spidertox/Intelli/releases", Icons.Outlined.History)
+                    link(details.githubRepository, "https://github.com/spidertox/AntiTox-Code", Icons.Outlined.Code),
+                    link(details.releaseChangelogs, "https://github.com/spidertox/AntiTox-Code/releases", Icons.Outlined.History)
                 ))
             }
         }
