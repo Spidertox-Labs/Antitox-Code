@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   themeBtn?.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
-    try { localStorage.setItem('__TOK_10__', next); } catch (_) {}
+    try { localStorage.setItem('intelli-theme', next); } catch (_) {}
     syncThemeUi();
   });
 

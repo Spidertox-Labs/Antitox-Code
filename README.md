@@ -414,4 +414,4 @@ AntiTox Code is free software, provided as is, without warranty, as described in
 
 ## License
 
-Copyright (C) 2026 [SpiderTox Labs](https://spidertox-labs.pages.dev/) ([GitHub](https://github.com/spidertox/spidertox-labs)) · spidertox. Licensed under the [GNU General Public License v3.0](LICENSE) or any later version.
+Copyright (C) 2026–2027 [SpiderTox Labs](https://spidertox-labs.pages.dev/) ([GitHub](https://github.com/spidertox/spidertox-labs)) · spidertox. Licensed under the [GNU General Public License v3.0](LICENSE) or any later version.

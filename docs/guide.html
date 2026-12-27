@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Guides &amp; Docs — AntiTox Code</title>
+  <title>Guides &amp; Docs — AntiTox Code Android IDE by SpiderTox Labs</title>
   <meta name="description" content="Official documentation and architecture guides for AntiTox Code: AI coding workspace for Android with Linux terminal, code editor, and browser MCP.">
   <meta name="keywords" content="AntiTox Code, AntiTox Code, ai.intelli, Android AI IDE, documentation, architecture, plugin SDK, MCP">
   <link rel="canonical" href="https://spidertox.github.io/AntiTox-Code/guide.html">
@@ -18,7 +18,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Guides & Docs — AntiTox Code",
-    "alternateName": ["Intelli", "Intelli AI", "__TOK_1__"],
+    "alternateName": ["AntiTox Code", "AntiTox Code by SpiderTox Labs", "AntiTox", "Intelli AI", "Intelli", "ai.intelli"],
     "keywords": "AntiTox Code, AntiTox Code, ai.intelli, Android AI IDE, documentation, architecture, plugin SDK, MCP",
     "url": "https://spidertox.github.io/AntiTox-Code/guide.html"
   }
@@ -29,7 +29,7 @@
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('__TOK_3__');
+        var saved = localStorage.getItem('intelli-theme');
         if (saved === 'dark' || saved === 'light') {
           document.documentElement.setAttribute('data-theme', saved);
         }
@@ -96,7 +96,7 @@
   <footer>
     <div class="container">
       <div class="footer-bottom" style="margin-top:0; border-top:none;">
-        <span>&copy; 2026 AntiTox Code (formerly Intelli AI) &middot; Maintained by KRISHNA (spidertox).</span>
+        <span>&copy; 2026–2027 AntiTox Code (formerly Intelli AI) &middot; Maintained by KRISHNA (spidertox).</span>
         <span><a href="privacy.html">Privacy Policy</a> &middot; <a href="index.html">&larr; Back to AntiTox Code</a></span>
       </div>
     </div>
@@ -119,7 +119,7 @@
       themeBtn?.addEventListener('click', () => {
         const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
-        try { localStorage.setItem('__TOK_4__', next); } catch (_) {}
+        try { localStorage.setItem('intelli-theme', next); } catch (_) {}
         syncTheme();
       });
 
