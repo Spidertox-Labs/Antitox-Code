@@ -21,6 +21,7 @@ Chat with coding agents, edit projects, run real Linux commands and preview live
 <br>
 
 [**Download APK**](https://github.com/spidertox/Intelli/releases) &nbsp;•&nbsp;
+[**▶ Watch promo**](https://youtu.be/Wo-0vRtxyv0) &nbsp;•&nbsp;
 [**Website**](https://spidertox.github.io/Intelli/) &nbsp;•&nbsp;
 [**Quickstart**](#quickstart) &nbsp;•&nbsp;
 [**Capabilities**](#capabilities) &nbsp;•&nbsp;
@@ -66,6 +67,21 @@ Chat with coding agents, edit projects, run real Linux commands and preview live
 ![Intelli APK downloads by version](docs/readme/downloads.svg)
 
 The total includes all release files. The bars count APK downloads across all builds of each version, including updates and repeat downloads.
+
+<br>
+
+## Watch the promo
+
+<div align="center">
+
+<a href="https://youtu.be/Wo-0vRtxyv0">
+  <img src="https://img.youtube.com/vi/Wo-0vRtxyv0/hqdefault.jpg" alt="Watch the Intelli promo on YouTube" width="640">
+</a>
+
+<p><strong><a href="https://youtu.be/Wo-0vRtxyv0">▶ Watch the Intelli promo on YouTube</a></strong><br>
+<sub>See Intelli running on a phone — agents, editor, terminal and download.</sub></p>
+
+</div>
 
 <br>
 
