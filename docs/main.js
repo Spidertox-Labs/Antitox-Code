@@ -1,4 +1,4 @@
-/* Intelli AI Website Interactive Controller (Laya Liquid Glass Edition · Maintainer: KRISHNA) */
+/* AntiTox Code Website Interactive Controller (Laya Liquid Glass Edition · Maintainer: KRISHNA) */
 
 document.addEventListener('DOMContentLoaded', () => {
   const root = document.documentElement;
@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   themeBtn?.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
-    try { localStorage.setItem('intelli-theme', next); } catch (_) {}
+    try { localStorage.setItem('__TOK_10__', next); } catch (_) {}
     syncThemeUi();
   });
 
@@ -189,17 +189,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const STAGE_VIEWS = {
     workspace: {
       img: 'readme/screens/workspace-preview.svg',
-      alt: 'Intelli AI workspace showing code editor, browser preview, Claude Code chat, fastfetch terminal, and model picker',
+      alt: 'AntiTox Code workspace showing code editor, browser preview, Claude Code chat, fastfetch terminal, and model picker',
       note: 'Five surfaces inside one standalone workspace'
     },
     chat: {
       img: 'readme/screens/chat_agent_working.webp',
-      alt: 'Live reasoning blocks, tool cards, and edits in Intelli AI chat',
+      alt: 'Live reasoning blocks, tool cards, and edits in AntiTox Code chat',
       note: 'Structured tool approval & streaming reasoning blocks'
     },
     terminal: {
       img: 'readme/screens/terminal-fastfetch-intelli.svg',
-      alt: 'Native-speed Linux terminal running fastfetch inside Intelli AI',
+      alt: 'Native-speed Linux terminal running fastfetch inside AntiTox Code',
       note: 'Native Termux & Ubuntu bash without proot overhead'
     },
     editor: {
@@ -232,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   heroStageFrame?.addEventListener('click', () => {
-    if (heroStageImg) openSingleLightbox(heroStageImg.src, heroStageNote ? heroStageNote.textContent : 'Intelli AI Preview');
+    if (heroStageImg) openSingleLightbox(heroStageImg.src, heroStageNote ? heroStageNote.textContent : 'AntiTox Code Preview');
   });
 
   /* ==================== 7. Agent Workbench Switcher ==================== */
@@ -247,7 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
       note: 'Protocol: claude stream-json  |  Settings > Claude Code',
       img: 'readme/screens/chat_agent_working.webp',
-      alt: 'Claude Code live thinking, to-do checklist, and file edits inside Intelli AI'
+      alt: 'Claude Code live thinking, to-do checklist, and file edits inside AntiTox Code'
     },
     agy: {
       title: 'Antigravity (agy)',
@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
       note: 'Protocol: Wire gRPC Hub  |  Settings > Antigravity',
       img: 'readme/screens/agent_picker.webp',
-      alt: 'Agent picker inside Intelli AI showing Antigravity, Claude Code, OpenCode, and Codex'
+      alt: 'Agent picker inside AntiTox Code showing Antigravity, Claude Code, OpenCode, and Codex'
     },
     opencode: {
       title: 'OpenCode',
@@ -271,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
       note: 'Protocol: OpenCode Bridge Server  |  Settings > OpenCode',
       img: 'readme/screens/model_picker_usage.webp',
-      alt: 'Model picker with usage meters inside Intelli AI'
+      alt: 'Model picker with usage meters inside AntiTox Code'
     },
     codex: {
       title: 'Codex',
@@ -283,7 +283,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
       note: 'Protocol: codex app-server  |  Settings > Codex',
       img: 'readme/screens/chat_agent_summary.webp',
-      alt: 'Agent turn summary with tool steps and token telemetry inside Intelli AI'
+      alt: 'Agent turn summary with tool steps and token telemetry inside AntiTox Code'
     }
   };
 
@@ -353,7 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
     phone: {
       badge: 'Default · ai.intelli',
       title: 'Termux packages at native speed—with no proot overhead.',
-      desc: 'Instead of faking filesystem paths with proot, Intelli AI patches com.termux to ai.intelli byte-for-byte in bootstrap files, binaries, and dpkg hooks. Both names are 10 characters long, so native ELF layouts stay intact while Termux itself can remain installed beside it.',
+      desc: 'Instead of faking filesystem paths with proot, AntiTox Code patches com.termux to ai.intelli byte-for-byte in bootstrap files, binaries, and dpkg hooks. Both names are 10 characters long, so native ELF layouts stay intact while Termux itself can remain installed beside it.',
       docHref: '',
       docLabel: '',
       facts: [
@@ -462,8 +462,8 @@ document.addEventListener('DOMContentLoaded', () => {
     android: ['Android Automation MCP', 'Read the device UI tree, tap, swipe, scroll, type, launch intents, and (with Wireless ADB, Shizuku, or Root) install, force-stop, or run shell tools.'],
     edith: ['Edith MCP', 'Lets your agent speak replies, run background voice tasks, inspect chats, open files/projects, and confirm approvals hands-free.'],
     notes: ['Notes & To-dos MCP', 'Read, search, create, and update markdown notes and checklists shared between your chats and floating overlay bubble.'],
-    plugins: ['Custom Plugins MCP', 'Exposes MCP tools packaged inside third-party ZIP or GitHub Intelli plugins running in the built-in Chrome-API-compatible extension host.'],
-    plugindev: ['Plugin Developer MCP', 'Scaffold, validate, live-reload, and test custom JS plugins right from chat without restarting Intelli AI.'],
+    plugins: ['Custom Plugins MCP', 'Exposes MCP tools packaged inside third-party ZIP or GitHub AntiTox Code plugins running in the built-in Chrome-API-compatible extension host.'],
+    plugindev: ['Plugin Developer MCP', 'Scaffold, validate, live-reload, and test custom JS plugins right from chat without restarting AntiTox Code.'],
     theme: ['Theme MCP', 'Create, edit, preview, import, and export custom light and dark UI color palettes live during a conversation.'],
     stitch: ['Google Stitch MCP', 'Connects Google Stitch UI design workflows using your own API key.'],
     rea: ['REA MCP', 'Reverse engineering environment (installed on demand in Ubuntu) for unpacking APKs and inspecting Flutter, React Native, and native binaries.']
@@ -652,7 +652,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function getActiveApkInfo() {
     const meta = VARIANT_META[currentVariant] || VARIANT_META.standard;
     const apkName = `Intelli-v${currentReleaseVersion}${meta.suffix}.apk`;
-    const url = `https://github.com/spidertox/Intelli/releases/download/v${encodeURIComponent(currentReleaseVersion)}/${encodeURIComponent(apkName)}`;
+    const url = `https://github.com/spidertox/AntiTox-Code/releases/download/v${encodeURIComponent(currentReleaseVersion)}/${encodeURIComponent(apkName)}`;
     return { apkName, url, meta };
   }
 
@@ -668,10 +668,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (copyApkSatText) copyApkSatText.textContent = apkName;
     if (navVersionPill) navVersionPill.textContent = `v${currentReleaseVersion}`;
-    if (heroReleaseLabel) heroReleaseLabel.textContent = `Package ai.intelli · v${currentReleaseVersion} · Standalone`;
-    if (heroDownloadLabel) heroDownloadLabel.textContent = `Download Intelli AI v${currentReleaseVersion}`;
-    if (releaseHeading) releaseHeading.textContent = `Intelli AI v${currentReleaseVersion}`;
-    if (stageVersionText) stageVersionText.textContent = `INTELLI · v${currentReleaseVersion}`;
+    if (heroReleaseLabel) heroReleaseLabel.textContent = `Formerly Intelli AI · ai.intelli · v${currentReleaseVersion}`;
+    if (heroDownloadLabel) heroDownloadLabel.textContent = `Download AntiTox Code v${currentReleaseVersion}`;
+    if (releaseHeading) releaseHeading.textContent = `AntiTox Code v${currentReleaseVersion}`;
+    if (stageVersionText) stageVersionText.textContent = `ANTITOX · v${currentReleaseVersion}`;
     if (cornerStatusText) cornerStatusText.textContent = `ai.intelli · v${currentReleaseVersion}`;
     if (changelogVersionText) changelogVersionText.textContent = `v${currentReleaseVersion}`;
   }
@@ -805,8 +805,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (_) {}
   });
 
-  // Sync version number & changelog directly from spidertox/Intelli main/version.json
-  fetch('https://raw.githubusercontent.com/spidertox/Intelli/main/version.json', { cache: 'no-store' })
+  // Sync version number & changelog directly from spidertox/AntiTox-Code main/version.json
+  fetch('https://raw.githubusercontent.com/spidertox/AntiTox-Code/main/version.json', { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
       if (!data || typeof data.version_name !== 'string') return;
@@ -827,8 +827,8 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ==================== 12. Build Terminal Tabs & Copy Satellite ==================== */
   const BUILD_SNIPPETS = {
     release: `# Clone with termux-am submodule
-git clone --recurse-submodules https://github.com/spidertox/Intelli.git
-cd Intelli
+git clone --recurse-submodules https://github.com/spidertox/AntiTox-Code.git
+cd AntiTox-Code
 
 # Build standard, chroot, or x86_64 APKs
 ./scripts/build_all_apks.sh --release

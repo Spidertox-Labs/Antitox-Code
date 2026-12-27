@@ -1,37 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://spidertox.github.io/Intelli/</loc>
+    <loc>https://spidertox.github.io/AntiTox-Code/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://spidertox.github.io/Intelli/promo.html</loc>
+    <loc>https://spidertox.github.io/AntiTox-Code/promo.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://spidertox.github.io/Intelli/privacy.html</loc>
+    <loc>https://spidertox.github.io/AntiTox-Code/privacy.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://spidertox.github.io/Intelli/guide.html?doc=edith</loc>
+    <loc>https://spidertox.github.io/AntiTox-Code/guide.html?doc=edith</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://spidertox.github.io/Intelli/guide.html?doc=chroot</loc>
+    <loc>https://spidertox.github.io/AntiTox-Code/guide.html?doc=chroot</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://spidertox.github.io/Intelli/guide.html?doc=remote-server</loc>
+    <loc>https://spidertox.github.io/AntiTox-Code/guide.html?doc=remote-server</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://spidertox.github.io/Intelli/guide.html?doc=connect-to-pc-protocol</loc>
+    <loc>https://spidertox.github.io/AntiTox-Code/guide.html?doc=connect-to-pc-protocol</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
