@@ -14,14 +14,13 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 167,
-    "version_name": "2.0.18-beta.5",
+    "version_code": 168,
+    "version_name": "2.0.18-beta.6",
     "changelog": [
-      "Agent Auto-Updates: added Settings → Agents → Agent updates to check enabled agents every 30 days by default (you pick which agents to check, how often, and which updates to install)",
-      "Terminal Default Shells & Quick Local Tab: choose separate default shells for local and remote terminals in Settings → Terminal → Default shell (with automatic fallback), and long-press the new tab button to open a local Termux session alongside remote terminals",
-      "Codex OpenSSL Refresh & Large Plugin Catalog Fix: added Refresh and update Codex and OpenSSL in Codex → Account & CLI, and switched Codex plugin catalogs to streaming pagination to prevent out-of-memory crashes",
-      "UI Polish & Mini Apps: choose full-color or monochrome agent icons independently for the sidebar and New Chat row, redesigned floating Mini Apps developer button (hidden by default), aligned button heights, refresh feedback, and smoother dropdown animations",
-      "Beta Updater & Intelli Features Preserved: added permanent beta opt-in toggle in Settings → Updates and kept Buy me a coffee (DEVELOPED BY KRISHNA, Gen-Z UPI QR, idle-only monthly note), ACP fixes, R8 protections, PostHog opt-out, and Intelli Pets"
+      "Connect to PC & Toggle Fix: fixed dead touch switches and checkboxes in Connect to PC (so you can now turn on Connect to PC and open Add a PC pairing), Server Profiles, and WebView Extensions plugins.",
+      "Edith Voice Assistant Rename: renamed Jarvis to Edith across the app, MCP server (edith_mcp), /edith endpoint, settings, wake phrase (hey edith), and docs, keeping the original Edith orb and icons.",
+      "App Name Choice (PostHog-Controlled): added an optional, idle-only Intelli AI vs AntiTox Code choice dialog gated by PostHog feature flag rebrand_name_poll (anonymous brand_name_vote), plus Settings → About → App name preference.",
+      "UI Polish & AntiTox Code Links: aligned ACP, Support, Agent Skills, and AboutHelp screens with the UI guide, added SpiderTox Labs website link, updated repo links to spidertox/AntiTox-Code, and fixed a flaky checkpoint cleanup test race."
     ]
   }
 }

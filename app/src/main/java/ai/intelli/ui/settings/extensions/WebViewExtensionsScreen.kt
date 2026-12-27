@@ -13,6 +13,7 @@ import ai.intelli.ui.components.toggleRowSemantics
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -168,7 +169,12 @@ internal fun WebViewExtensionsScreen(section: SettingsSection, open: (SettingsSe
         }
         items(manager.extensions, key = { "plugin:" + it.id }) { extension ->
             AgentCard {
-                Row(Modifier.toggleRowSemantics(extension.isEnabled, { enabled -> runOperation { manager.setEnabled(extension.id, enabled); null } }, enabled = !blocked), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier
+                        .clickable(enabled = !blocked) { runOperation { manager.setEnabled(extension.id, !extension.isEnabled); null } }
+                        .toggleRowSemantics(extension.isEnabled, { enabled -> runOperation { manager.setEnabled(extension.id, enabled); null } }, enabled = !blocked),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     PluginIcon(extension.iconPath, 24.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
@@ -178,7 +184,7 @@ internal fun WebViewExtensionsScreen(section: SettingsSection, open: (SettingsSe
                         extension.source?.let { Text(L.settings.webViewExtensions.fromRepoValue(it.repo, (if (it.ref.isNotBlank()) "@${it.ref}" else "")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         if (extension.needsApproval) Text(L.settings.webViewExtensions.notApprovedNewInThisFolder, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                     }
-                    Switch(checked = extension.isEnabled, enabled = !blocked, onCheckedChange = null, modifier = Modifier.mergedIntoRow())
+                    Switch(checked = extension.isEnabled, enabled = !blocked, onCheckedChange = { enabled -> runOperation { manager.setEnabled(extension.id, enabled); null } }, modifier = Modifier.mergedIntoRow())
                 }
                 if (extension.description.isNotBlank()) Text(extension.description, style = MaterialTheme.typography.bodySmall)
                 val source = extension.source
@@ -250,8 +256,8 @@ internal fun WebViewExtensionsScreen(section: SettingsSection, open: (SettingsSe
                 BrowserExtension.Location.INSTALLED -> L.settings.webViewExtensions.deletesThePluginFromDirpath(extension.dirPath)
             })
             Text(L.settings.webViewExtensions.ifYouAddedItInMcp, style = MaterialTheme.typography.bodySmall)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.toggleRowSemantics(deleteData, { deleteData = it }, role = Role.Checkbox)) {
-                Checkbox(checked = deleteData, onCheckedChange = null, modifier = Modifier.mergedIntoRow())
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { deleteData = !deleteData }.toggleRowSemantics(deleteData, { deleteData = it }, role = Role.Checkbox)) {
+                Checkbox(checked = deleteData, onCheckedChange = { deleteData = it }, modifier = Modifier.mergedIntoRow())
                 Text(L.settings.webViewExtensions.alsoDeleteItsStoredDataOtherwise, style = MaterialTheme.typography.bodySmall)
             }
         } },
