@@ -31,6 +31,7 @@ Chat with coding agents, edit projects, run real Linux commands and preview live
 <br>
 
 [![SpiderTox Labs](https://img.shields.io/badge/SpiderTox%20Labs-Website-7C3AED?style=for-the-badge&logo=googlechrome&logoColor=white)](https://spidertox-labs.pages.dev/)
+[![YouTube](https://img.shields.io/badge/YouTube-Watch%20Promo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/Wo-0vRtxyv0)
 [![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/TvtxRqtPv)
 [![Telegram](https://img.shields.io/badge/Telegram-Announcements-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/spidertoxlabs)
 
@@ -75,7 +76,7 @@ The total includes all release files. The bars count APK downloads across all bu
 <div align="center">
 
 <a href="https://youtu.be/Wo-0vRtxyv0">
-  <img src="https://img.youtube.com/vi/Wo-0vRtxyv0/hqdefault.jpg" alt="Watch the Intelli promo on YouTube" width="640">
+  <img src="docs/readme/promo-youtube-thumb.jpg" alt="Watch the Intelli promo on YouTube (1:00)" width="720">
 </a>
 
 <p><strong><a href="https://youtu.be/Wo-0vRtxyv0">▶ Watch the Intelli promo on YouTube</a></strong><br>
