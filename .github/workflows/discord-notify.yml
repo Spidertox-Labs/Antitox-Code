@@ -17,12 +17,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Action to run (test message or backfill all past app releases)
+        description: Action to run (test, announce, or backfill all past app releases)
         required: false
         default: test
         type: choice
         options:
           - test
+          - announce
           - backfill_releases
       target:
         description: Destination platform(s)
@@ -33,10 +34,14 @@ on:
           - both
           - discord
           - telegram
-      message:
-        description: Optional test message (used when mode is test)
+      title:
+        description: Optional custom title (used when mode is announce)
         required: false
-        default: Notifications are connected for Intelli AI!
+        default: AntiTox Code Update
+      message:
+        description: Message body (used when mode is test or announce)
+        required: false
+        default: Notifications are connected for AntiTox Code!
 
 permissions:
   contents: read
@@ -59,6 +64,7 @@ jobs:
           GITHUB_REF_NAME: ${{ github.ref_name }}
           DISPATCH_MODE: ${{ github.event.inputs.mode }}
           DISPATCH_TARGET: ${{ github.event.inputs.target }}
+          CUSTOM_TITLE: ${{ github.event.inputs.title }}
           TEST_MESSAGE: ${{ github.event.inputs.message }}
         run: |
           python3 - <<'PY'
@@ -72,14 +78,14 @@ jobs:
           import urllib.request
           from datetime import datetime, timezone
 
-          ICON_URL = "https://raw.githubusercontent.com/spidertox/Intelli/main/docs/readme/icon.png"
+          ICON_URL = "https://raw.githubusercontent.com/spidertox/AntiTox-Code/main/docs/readme/icon.png"
           WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
           TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
           TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
           event_name = os.environ.get("GITHUB_EVENT_NAME", "")
           event_path = os.environ.get("GITHUB_EVENT_PATH", "")
-          repo = os.environ.get("GITHUB_REPOSITORY", "spidertox/Intelli")
+          repo = os.environ.get("GITHUB_REPOSITORY", "spidertox/AntiTox-Code")
           actor = os.environ.get("GITHUB_ACTOR", "github")
           dispatch_mode = os.environ.get("DISPATCH_MODE", "test") or "test"
           dispatch_target = os.environ.get("DISPATCH_TARGET", "both") or "both"
@@ -151,7 +157,7 @@ jobs:
           def base_embed(ts: str | None = None) -> dict:
               return {
                   "author": {
-                      "name": "Intelli AI • GitHub",
+                      "name": "AntiTox Code • GitHub",
                       "url": repo_url,
                       "icon_url": ICON_URL,
                   },
@@ -255,14 +261,24 @@ jobs:
                   return build_release_embed(event.get("release") or {})
 
               else:
-                  msg = os.environ.get("TEST_MESSAGE") or "Notifications are connected for Intelli AI!"
-                  embed["title"] = "✅ Discord Webhook Connected"
-                  embed["url"] = repo_url
-                  embed["color"] = 0x2CA5E0
-                  embed["description"] = clip(msg, 1024)
-                  embed["fields"] = [
-                      {"name": "Triggered by", "value": f"`{clip(actor, 64)}`", "inline": True},
-                  ]
+                  msg = os.environ.get("TEST_MESSAGE") or "Notifications are connected for AntiTox Code!"
+                  if dispatch_mode == "announce":
+                      embed["title"] = clip(os.environ.get("CUSTOM_TITLE") or "AntiTox Code Update", 256)
+                      embed["url"] = "https://spidertox.github.io/AntiTox-Code/"
+                      embed["color"] = 0x7C3AED
+                      embed["description"] = clip(msg, 2000)
+                      embed["fields"] = [
+                          {"name": "Website", "value": "[spidertox.github.io/AntiTox-Code](https://spidertox.github.io/AntiTox-Code/)", "inline": True},
+                          {"name": "Download", "value": "[GitHub Releases](https://github.com/spidertox/AntiTox-Code/releases)", "inline": True},
+                      ]
+                  else:
+                      embed["title"] = "✅ Discord Webhook Connected"
+                      embed["url"] = repo_url
+                      embed["color"] = 0x2CA5E0
+                      embed["description"] = clip(msg, 1024)
+                      embed["fields"] = [
+                          {"name": "Triggered by", "value": f"`{clip(actor, 64)}`", "inline": True},
+                      ]
 
               return embed
 
@@ -371,7 +387,17 @@ jobs:
                   return build_release_telegram(event.get("release") or {})
 
               else:
-                  msg = os.environ.get("TEST_MESSAGE") or "Notifications are connected for Intelli AI!"
+                  msg = os.environ.get("TEST_MESSAGE") or "Notifications are connected for AntiTox Code!"
+                  if dispatch_mode == "announce":
+                      title = clip(os.environ.get("CUSTOM_TITLE") or "AntiTox Code Update", 200)
+                      header = f"<b>{esc(title)}</b>"
+                      text = fit_tg_message(header, clip(msg, 3200), footer)
+                      return text, [
+                          [{"text": "🌐 Website", "url": "https://spidertox.github.io/AntiTox-Code/"},
+                           {"text": "⬇️ Download APK", "url": "https://github.com/spidertox/AntiTox-Code/releases"}],
+                          [{"text": "💬 Discord", "url": "https://discord.gg/TvtxRqtPv"},
+                           {"text": "📢 Telegram", "url": "https://t.me/spidertoxlabs"}],
+                      ]
                   header = (
                       "<b>✅ Telegram Bot Connected</b>\n"
                       f"<b>Triggered by:</b> <code>{esc(clip(actor, 64))}</code>"
@@ -382,7 +408,7 @@ jobs:
 
           def post_discord(embed: dict, label: str = "notification") -> bool:
               payload = {
-                  "username": "Intelli AI",
+                  "username": "AntiTox Code",
                   "avatar_url": ICON_URL,
                   "allowed_mentions": {"parse": []},
                   "embeds": [embed],
