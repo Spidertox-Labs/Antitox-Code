@@ -2,6 +2,7 @@ package ai.intelli.data.files.storage
 
 import ai.intelli.data.local.LocalEnvironmentManager
 import ai.intelli.data.local.TermuxSystemUpdate
+import ai.intelli.data.local.TermuxMirrors
 import ai.intelli.data.local.TermuxTool
 import ai.intelli.data.preferences.AuthPreferences
 import ai.intelli.i18n.L
@@ -46,7 +47,7 @@ internal object StoragePackages {
     }
 
     private suspend fun command(ctx: Context, tool: String, arguments: String): String {
-        require(TermuxSystemUpdate.available(ctx, AuthPreferences(ctx)) && !TermuxSystemUpdate.state.value.running) {
+        require(TermuxSystemUpdate.available(ctx, AuthPreferences(ctx)) && !TermuxSystemUpdate.state.value.running && !TermuxMirrors.applying) {
             L.settings.terminal.updateUnavailable
         }
         val result = LocalEnvironmentManager.executeCommand("exec \"\$PREFIX/bin/$tool\" $arguments", ctx,

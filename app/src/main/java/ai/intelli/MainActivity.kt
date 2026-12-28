@@ -167,7 +167,7 @@ class MainActivity : ComponentActivity() {
         // the pet over other apps (Settings → Pets → Outside Intelli)
         ai.intelli.ui.components.pet.PetFloating.attach(this, chatViewModel)
         ai.intelli.data.agent.ChatCompletionMonitor.start(application, chatViewModel)
-        // notifications and the in-app banner when a chat needs you or finishes (Settings → Agents)
+        // Notifications and the in-app banner (Settings → Notifications & alerts)
         ai.intelli.data.attention.AgentNotifier.start(application, chatViewModel)
         ai.intelli.data.memory.MemorySync.start(chatViewModel)
         handleIncomingFileIntent(intent)
@@ -192,7 +192,9 @@ class MainActivity : ComponentActivity() {
                     ai.intelli.data.voice.VoiceCallLauncher.setAppVisible(true)
                     ai.intelli.data.attention.AttentionHub.setAppVisible(true)
                 }
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> resumeEdithTalk()
                 androidx.lifecycle.Lifecycle.Event.ON_STOP -> {
+                    pendingEdithTalk = false
                     ai.intelli.data.voice.VoiceCallLauncher.setAppVisible(false)
                     ai.intelli.data.attention.AttentionHub.setAppVisible(false)
                 }
@@ -1428,17 +1430,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /**
-     * The Edith Quick Settings tile opened the app: start listening once the window is in front. Only for an intent
-     * the app signed: this screen is exported, and another app must not switch the microphone on.
-     */
+    private var pendingEdithTalk = false
+
+    /** Only a signed request can start the microphone on this exported screen. */
     private fun handleEdithIntent(intent: Intent?) {
         if (intent?.getBooleanExtra(ai.intelli.data.edith.EdithTileService.EXTRA_TALK, false) != true) return
         intent.removeExtra(ai.intelli.data.edith.EdithTileService.EXTRA_TALK)
         if (!ai.intelli.data.security.AppIntentKey.isTrusted(this, intent, ai.intelli.data.security.AppIntentKey.EDITH_TALK)) return
-        window.decorView.postDelayed({
-            if (ai.intelli.data.edith.EdithController.isAttached) ai.intelli.data.edith.EdithController.startListening()
-        }, 700)
+        pendingEdithTalk = true
+        if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) resumeEdithTalk()
+    }
+
+    /** Consume once on resume, after Edith attaches, even on a slow cold start. */
+    private fun resumeEdithTalk() {
+        if (!pendingEdithTalk) return
+        pendingEdithTalk = false
+        ai.intelli.data.edith.EdithLauncher.launch(this, inApp = true)
     }
 
     /** The Voice call tile or shortcut opened the app: the chat screen starts the call once the server is up (signed only). */

@@ -605,7 +605,7 @@ object LocalEnvironmentManager {
      * this is only a file check per package.
      */
     fun ensureDefaultPackages(context: Context) {
-        if (TermuxPackages.pending(context).exists() || TermuxSystemUpdate.state.value.running) return
+        if (TermuxPackages.pending(context).exists() || TermuxSystemUpdate.state.value.running || TermuxMirrors.applying) return
         val appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences("anti_gem_terminal_prefs", Context.MODE_PRIVATE)
         val prefixDir = getPrefixDir(appContext)
@@ -1716,6 +1716,10 @@ object LocalEnvironmentManager {
         }
     }
 
+    internal fun chooseMirror(plan: LocalInstallerState.Packages, mirror: String?) {
+        if (!plan.running) _installerState.compareAndSet(plan, plan.copy(mirror = mirror))
+    }
+
     fun changePackages(plan: LocalInstallerState.Packages, selected: Set<TermuxTool>) {
         if (plan.running || !selected.containsAll(TermuxTool.required)) return
         _installerState.compareAndSet(plan, plan.copy(selected = selected, step = null, error = null))
@@ -2774,7 +2778,7 @@ All files created here persist inside the application.
     }
 
     fun launchInstall(context: Context, authPreferences: AuthPreferences, source: BootstrapSource) {
-        if (TermuxSystemUpdate.state.value.running) return
+        if (TermuxSystemUpdate.state.value.running || TermuxMirrors.applying) return
         val previous = _installerState.value
         if (previous != LocalInstallerState.Idle && previous !is LocalInstallerState.Error) return
         val starting = LocalInstallerState.Downloading(0, 0, 0f, L.local.environmentManager.findingPackage,

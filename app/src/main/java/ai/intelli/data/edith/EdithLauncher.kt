@@ -1,15 +1,17 @@
 package ai.intelli.data.edith
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import android.provider.Settings
 import android.util.Log
+import android.widget.Toast
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import ai.intelli.MainActivity
 import ai.intelli.R
+import ai.intelli.data.voice.AgyVoiceCall
 import ai.intelli.data.voice.VoiceCallLauncher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,12 +23,26 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import ai.intelli.i18n.L
 
+internal enum class EdithTalkRoute { CALL_ACTIVE, OPEN_APP, SETTINGS, LISTEN_IN_APP, TALK_OUTSIDE }
+
+/** A restored pet can be running before MainActivity has loaded the Edith preferences. */
+internal fun edithTalkRoute(
+    callActive: Boolean, attached: Boolean, voiceEnabled: Boolean, hasMic: Boolean, inApp: Boolean
+): EdithTalkRoute = when {
+    callActive -> EdithTalkRoute.CALL_ACTIVE
+    !attached -> EdithTalkRoute.OPEN_APP
+    !voiceEnabled -> EdithTalkRoute.SETTINGS
+    // In the app, startListening supplies the actionable microphone permission notice.
+    inApp -> EdithTalkRoute.LISTEN_IN_APP
+    !hasMic -> EdithTalkRoute.OPEN_APP
+    else -> EdithTalkRoute.TALK_OUTSIDE
+}
+
 /**
- * Talking to Edith from outside the app: the Edith Quick Settings tile, the "Edith" app shortcut and the floating
- * orb. Outside the app Edith hears through its microphone service: [talkOutside] starts it (Android lets it use the
- * microphone because it starts while something of Intelli is on screen: the invisible [EdithTalkActivity] or the
- * floating orb) and it stops again once Edith has been idle a while, unless hands-free is on. When Edith then wants
- * to show something in the app (a chat, the IDE, settings), Intelli comes to the front.
+ * Talking to Edith from the Quick Settings tile, app shortcut, floating orb or pet. [talkOutside] starts
+ * the microphone service while [EdithTalkActivity] or an overlay is visible. The service stops again
+ * once Edith has been idle a while, unless hands-free is on. When Edith then wants
+ * to show something in the app (a chat, the IDE, settings), Antitox Code comes to the front.
  */
 object EdithLauncher {
     private const val TAG = "EdithLauncher"
@@ -41,7 +57,7 @@ object EdithLauncher {
     private const val BUSY_USE_MS = 15 * 60_000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private var app: Context? = null
+    private var observing = false
     /** A talk from outside started the microphone service (hands-free was off): it stops it again when Edith is idle. */
     private var startedService = false
     @Volatile private var lastUse = 0L
@@ -53,9 +69,9 @@ object EdithLauncher {
 
     /** Starts following Edith (once; after [EdithController.attach]). Main thread. */
     fun attach(context: Context) {
-        if (app != null || !EdithController.isAttached) return
+        if (observing || !EdithController.isAttached) return
         val a = context.applicationContext
-        app = a
+        observing = true
 
         // the microphone service a talk from outside started stops again once Edith has been idle a while
         scope.launch {
@@ -97,12 +113,51 @@ object EdithLauncher {
             EdithController.panelOpen.value || EdithController.quickSettingsOpen.value
     }
 
-    /**
-     * Talk to Edith with the app in the background: through the microphone service (started if it isn't up). Call it
-     * while something of Intelli is on screen (the invisible screen, the floating orb), or Android refuses the mic.
-     */
-    fun talkOutside() {
-        val a = app ?: return
+    /** [inApp] resumes a signed talk request once MainActivity is in front. Recheck after that handoff. */
+    fun launch(context: Context, inApp: Boolean = false) {
+        if (!readyForService(context, inApp)) return
+        attach(context)
+        talkOutside(context.applicationContext)
+    }
+
+    /** A call can start while Android is bringing up the one-shot microphone service. */
+    internal fun acceptServiceTalk(context: Context): Boolean {
+        if (readyForService(context, inApp = false)) return true
+        startedService = false
+        return false
+    }
+
+    /** Handle setup and foreground requests here. Only a ready background talk needs the service. */
+    private fun readyForService(context: Context, inApp: Boolean): Boolean {
+        val attached = EdithController.isAttached
+        if (inApp && !attached) return false
+        if (attached && !EdithController.userPresent()) {
+            Toast.makeText(context, L.homescreen.scriptControls.unlockThePhoneFirst, Toast.LENGTH_LONG).show()
+            return false
+        }
+        val route = edithTalkRoute(
+            callActive = AgyVoiceCall.state.value.active,
+            attached = attached,
+            voiceEnabled = EdithPreferences.enabled.value && EdithPreferences.voiceAssistant.value,
+            hasMic = attached && EdithController.hasMic(),
+            inApp = inApp
+        )
+        when (route) {
+            EdithTalkRoute.CALL_ACTIVE ->
+                Toast.makeText(context, L.edith.launcher.callActive, Toast.LENGTH_LONG).show()
+            EdithTalkRoute.OPEN_APP ->
+                openApp(context, Intent().putExtra(EdithTileService.EXTRA_TALK, true))
+            EdithTalkRoute.SETTINGS -> {
+                EdithController.vm.requestSettingsSection("EDITH")
+                if (!inApp) openApp(context)
+            }
+            EdithTalkRoute.LISTEN_IN_APP -> EdithController.startListening()
+            EdithTalkRoute.TALK_OUTSIDE -> return true
+        }
+        return false
+    }
+
+    private fun talkOutside(a: Context) {
         noteUse()
         if (EdithService.isRunning) {
             EdithController.onMicPressed()
@@ -111,36 +166,29 @@ object EdithLauncher {
         val started = runCatching { EdithService.talk(a) }
         if (started.isFailure) {
             Log.w(TAG, "talk: ${started.exceptionOrNull()?.message}")
-            EdithController.showProblem(REFUSED)
+            reportTalkFailure(L.edith.launcher.microphoneRefused)
             return
         }
         startedService = true
         // the service says nothing when Android refuses it: check that it came up
         scope.launch {
             delay(2500)
-            if (!EdithService.isRunning) {
+            if (startedService && !EdithService.isRunning) {
                 startedService = false
-                EdithController.showProblem(REFUSED)
+                reportTalkFailure(L.edith.launcher.microphoneRefused)
             }
         }
     }
 
-    private const val REFUSED = "Android didn't let Edith use the microphone from here. Open Intelli, or turn on hands-free mode."
-
-    /** [EdithTalkActivity] is in front: talk now, or open the app when Edith isn't ready for that. */
-    fun launch(activity: Activity) {
-        when {
-            // the app hasn't run yet: it starts listening once it is up (as the tile always did)
-            !EdithController.isAttached ->
-                openApp(activity, Intent().putExtra(EdithTileService.EXTRA_TALK, true))
-            !EdithPreferences.enabled.value || !EdithPreferences.voiceAssistant.value -> {
-                EdithController.requestSettings("EDITH")
-                openApp(activity)
-            }
-            // the microphone permission needs the app
-            !EdithController.hasMic() ->
-                openApp(activity, Intent().putExtra(EdithTileService.EXTRA_TALK, true))
-            else -> talkOutside()
+    /** A pet or shortcut works even when the user has turned off the floating Edith notices. */
+    internal fun reportTalkFailure(message: String) {
+        EdithController.showProblem(message)
+        scope.launch {
+            if (VoiceCallLauncher.appVisible.value) return@launch
+            val context = EdithController.app
+            val floating = EdithPreferences.floating.value && !EdithPreferences.floatingHidden.value &&
+                !AgyVoiceCall.state.value.active && runCatching { Settings.canDrawOverlays(context) }.getOrDefault(false)
+            if (!floating) Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -149,10 +197,15 @@ object EdithLauncher {
         EdithController.quickSettingsOpen.value = false
         val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         extras?.extras?.let { intent.putExtras(it) }
-        if (intent.getBooleanExtra(EdithTileService.EXTRA_TALK, false)) {
-            ai.intelli.data.security.AppIntentKey.sign(context, intent, ai.intelli.data.security.AppIntentKey.EDITH_TALK)
+        runCatching {
+            if (intent.getBooleanExtra(EdithTileService.EXTRA_TALK, false)) {
+                ai.intelli.data.security.AppIntentKey.sign(context, intent, ai.intelli.data.security.AppIntentKey.EDITH_TALK)
+            }
+            context.startActivity(intent)
+        }.onFailure {
+            Log.w(TAG, "open app: ${it.message}")
+            Toast.makeText(context, L.edith.launcher.openFailed, Toast.LENGTH_LONG).show()
         }
-        runCatching { context.startActivity(intent) }.onFailure { Log.w(TAG, "open app: ${it.message}") }
     }
 
     private fun shortcut(context: Context): ShortcutInfoCompat =

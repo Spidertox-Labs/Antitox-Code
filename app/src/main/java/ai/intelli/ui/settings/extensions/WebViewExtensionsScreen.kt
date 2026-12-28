@@ -7,9 +7,7 @@ import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.semantics.*
-import ai.intelli.ui.components.mergedIntoRow
 import ai.intelli.ui.components.rememberFilePickerLauncher
-import ai.intelli.ui.components.toggleRowSemantics
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.result.contract.ActivityResultContracts
@@ -114,11 +112,36 @@ internal fun WebViewExtensionsScreen(section: SettingsSection, open: (SettingsSe
         picker.launch(arrayOf("*/*"))
     }
 
-    if (LocalSettingsReady.current) {
-        LaunchedEffect(manager) { runCatching { manager.refreshExtensions() }.onFailure { error = it.message } }
-        LaunchedEffect(section) { PluginRepositories.refreshAll() }
-    }
     val repositories = section == SettingsSection.PLUGIN_REPOSITORIES
+    val bridge = ai.intelli.data.preferences.AuthPreferences.currentBridgeHttpUrl
+    var listed by remember(manager, bridge) { mutableStateOf(false) }
+    var requestedSources by remember(section, bridge) { mutableStateOf(false) }
+    if (LocalSettingsReady.current) {
+        LaunchedEffect(manager, bridge) {
+            if (!listed) {
+                // Listing installed plugins must not start the host or unload and reload live tabs.
+                // Explicit Refresh still reconciles the running host and checks every source.
+                try {
+                    manager.loadExtensions()
+                    listed = true
+                } catch (cancel: kotlinx.coroutines.CancellationException) {
+                    throw cancel
+                } catch (failure: Exception) {
+                    error = failure.message ?: L.settings.webViewExtensions.pluginOperationFailed
+                }
+            }
+        }
+        LaunchedEffect(section, bridge, listed || repositories) {
+            if (requestedSources || !listed && !repositories) return@LaunchedEffect
+            val installed = manager.extensions.mapNotNull { it.source }
+            kotlinx.coroutines.coroutineScope {
+                PluginRepositories.repos.toList().filter { repo ->
+                    repositories || installed.any { it.repo.equals(repo.slug, ignoreCase = true) && it.ref == repo.ref }
+                }.forEach { repo -> launch { PluginRepositories.refresh(repo) } }
+            }
+            requestedSources = true
+        }
+    }
     val blocked = busy || reading || PluginRepositories.installProgress != null
     val feedback: @Composable () -> Unit = {
         val progress = PluginRepositories.installProgress
@@ -162,19 +185,14 @@ internal fun WebViewExtensionsScreen(section: SettingsSection, open: (SettingsSe
                     TextButton(enabled = !blocked, modifier = Modifier.searchableSetting(SettingsSection.WEBVIEW_EXTENSIONS, L.common.refresh),
                         onClick = { runOperation { manager.refreshExtensions(); PluginRepositories.refreshAll(); null } }) { Text(L.common.refresh) }
                 }
-                if (manager.extensions.isEmpty() && !blocked) Text(L.settings.webViewExtensions.noPluginsInstalledChooseAZip)
+                if (listed && manager.extensions.isEmpty() && !blocked) Text(L.settings.webViewExtensions.noPluginsInstalledChooseAZip)
             }
             if (error != null || manager.lastError != null || blocked || notice != null) Spacer(Modifier.height(SettingsGap))
             feedback()
         }
         items(manager.extensions, key = { "plugin:" + it.id }) { extension ->
             AgentCard {
-                Row(
-                    Modifier
-                        .clickable(enabled = !blocked) { runOperation { manager.setEnabled(extension.id, !extension.isEnabled); null } }
-                        .toggleRowSemantics(extension.isEnabled, { enabled -> runOperation { manager.setEnabled(extension.id, enabled); null } }, enabled = !blocked),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row(Modifier.fillMaxWidth().settingsToggle(extension.isEnabled, { enabled -> runOperation { manager.setEnabled(extension.id, enabled); null } }, enabled = !blocked), verticalAlignment = Alignment.CenterVertically) {
                     PluginIcon(extension.iconPath, 24.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
@@ -184,7 +202,7 @@ internal fun WebViewExtensionsScreen(section: SettingsSection, open: (SettingsSe
                         extension.source?.let { Text(L.settings.webViewExtensions.fromRepoValue(it.repo, (if (it.ref.isNotBlank()) "@${it.ref}" else "")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         if (extension.needsApproval) Text(L.settings.webViewExtensions.notApprovedNewInThisFolder, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                     }
-                    Switch(checked = extension.isEnabled, enabled = !blocked, onCheckedChange = { enabled -> runOperation { manager.setEnabled(extension.id, enabled); null } }, modifier = Modifier.mergedIntoRow())
+                    Switch(checked = extension.isEnabled, enabled = !blocked, onCheckedChange = null)
                 }
                 if (extension.description.isNotBlank()) Text(extension.description, style = MaterialTheme.typography.bodySmall)
                 val source = extension.source
@@ -256,10 +274,8 @@ internal fun WebViewExtensionsScreen(section: SettingsSection, open: (SettingsSe
                 BrowserExtension.Location.INSTALLED -> L.settings.webViewExtensions.deletesThePluginFromDirpath(extension.dirPath)
             })
             Text(L.settings.webViewExtensions.ifYouAddedItInMcp, style = MaterialTheme.typography.bodySmall)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { deleteData = !deleteData }.toggleRowSemantics(deleteData, { deleteData = it }, role = Role.Checkbox)) {
-                Checkbox(checked = deleteData, onCheckedChange = { deleteData = it }, modifier = Modifier.mergedIntoRow())
-                Text(L.settings.webViewExtensions.alsoDeleteItsStoredDataOtherwise, style = MaterialTheme.typography.bodySmall)
-            }
+            SettingsCheckbox(L.settings.webViewExtensions.alsoDeleteItsStoredDataOtherwise, deleteData,
+                { deleteData = it }, horizontalPadding = 0.dp)
         } },
         confirmButton = { TextButton(onClick = {
             val wipe = deleteData; removing = null

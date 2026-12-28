@@ -2,15 +2,19 @@ package ai.intelli.ui.settings.terminal
 
 import ai.intelli.data.local.LocalEnvironmentManager
 import ai.intelli.data.local.TermuxSystemUpdate
+import ai.intelli.data.local.TermuxMirrors
 import ai.intelli.data.local.chroot.ChrootManager
 import ai.intelli.data.pc.PcConnect
 import ai.intelli.data.preferences.AuthPreferences
 import ai.intelli.i18n.L
+import ai.intelli.ui.components.LocalTalkBackOn
+import ai.intelli.ui.components.TermuxMirrorSheet
 import ai.intelli.ui.settings.LocalSettingsPresented
 import ai.intelli.ui.settings.setupForeground
 import ai.intelli.ui.settings.SettingsSection
 import ai.intelli.ui.settings.SetupPtyDialog
 import ai.intelli.ui.settings.components.SettingsCardRow
+import ai.intelli.ui.settings.components.SettingsRule
 import ai.intelli.ui.settings.search.SearchableSetting
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -27,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.PriorityHigh
 import androidx.compose.material.icons.outlined.SystemUpdateAlt
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -38,6 +43,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -193,6 +202,12 @@ internal fun TermuxUpdateHost(prefs: AuthPreferences) {
     if (terminal != null) {
         SetupPtyDialog(
             session = terminal, title = text.updateLinux,
+            status = when {
+                !LocalTalkBackOn.current -> null
+                state.running -> L.common.updating
+                else -> state.error ?: text.upToDate
+            },
+            error = state.error != null,
             onDismiss = dismiss, showProgress = state.running
         ) {
             if (state.error != null) TextButton(onClick = retry) { Text(L.common.retry) }
@@ -202,7 +217,12 @@ internal fun TermuxUpdateHost(prefs: AuthPreferences) {
             onDismissRequest = dismiss,
             properties = DialogProperties(dismissOnClickOutside = false),
             title = { Text(text.updateLinux) },
-            text = { if (state.running) LinearProgressIndicator(Modifier.fillMaxWidth()) else Text(state.error.orEmpty()) },
+            text = {
+                if (state.running) {
+                    val updating = L.common.updating
+                    LinearProgressIndicator(Modifier.fillMaxWidth().semantics { contentDescription = updating })
+                } else Text(state.error.orEmpty())
+            },
             confirmButton = { if (!state.running) TextButton(onClick = retry) { Text(L.common.retry) } },
             dismissButton = {
                 TextButton(onClick = dismiss) { Text(if (state.running) text.minimizeUpdate else L.common.close) }
@@ -281,24 +301,62 @@ internal fun TermuxUpdateAction(prefs: AuthPreferences, terminal: TerminalSettin
     }
     if ((terminal.termuxInstalled ?: installed) != true) return
     val state by TermuxSystemUpdate.state.collectAsState()
+    val change by TermuxMirrors.change.collectAsState()
+    var mirrors by rememberSaveable { mutableStateOf(false) }
     var prompt by rememberSaveable { mutableStateOf(false) }
     var view by LocalUpdateView.current
     SettingsCardRow {
-        SearchableSetting(SettingsSection.TERMINAL, L.settings.terminal.updateLinux, keywords = "termux pkg upgrade packages") {
+        SearchableSetting(SettingsSection.TERMINAL, L.mirrors.change, hint = L.mirrors.changeHint,
+            keywords = "termux pkg apt repository sources list region download speed test termux-change-repo") {
             Row(
-                Modifier.fillMaxWidth().clickable(role = Role.Button) {
+                Modifier.fillMaxWidth().clickable(enabled = !change.running && !state.running, role = Role.Button) {
+                    mirrors = true
+                }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically
+            ) {
+                val ink = if (state.running) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary
+                Icon(Icons.Outlined.Language, null, Modifier.size(24.dp), tint = ink)
+                Text(L.mirrors.change, Modifier.weight(1f), fontSize = 16.sp, lineHeight = 21.sp,
+                    fontWeight = FontWeight.Medium, color = ink)
+                if (change.running) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            }
+        }
+        val feedback = when {
+            change.running -> L.mirrors.refreshing
+            change.error != null -> change.error
+            else -> change.current?.let { L.mirrors.updated(it) }
+        }
+        if (feedback != null) {
+            Text(feedback, Modifier.padding(start = 56.dp, end = 16.dp, bottom = 12.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+                color = if (change.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall)
+        }
+        SettingsRule(56.dp)
+        SearchableSetting(SettingsSection.TERMINAL, L.settings.terminal.updateLinux, keywords = "termux pkg upgrade packages talkback read terminal output") {
+            Row(
+                Modifier.fillMaxWidth().clickable(enabled = !change.running, role = Role.Button) {
                     if (state.running || view == UpdateView.MINIMIZED) view = UpdateView.EXPANDED else prompt = true
                 }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(Icons.Outlined.SystemUpdateAlt, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
-                Text(L.settings.terminal.updateLinux, Modifier.weight(1f), fontSize = 16.sp, lineHeight = 21.sp,
-                    fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
-                if (state.running) Text(L.common.updating, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(Modifier.weight(1f)) {
+                    Text(L.settings.terminal.updateLinux, fontSize = 16.sp, lineHeight = 21.sp,
+                        fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
+                    if (state.running) Text(L.common.updating, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
     if (!LocalSettingsPresented.current) return
+    if (mirrors && !change.running && !state.running) {
+        TermuxMirrorSheet(setup = false, onDismiss = { mirrors = false }) { id ->
+            mirrors = false
+            TermuxMirrors.apply(app, prefs, id)
+        }
+    }
     if (prompt) TermuxUpdatePrompt(prefs, reminder = false, onStart = {
         prompt = false
         TermuxSystemUpdate.start(app, prefs)

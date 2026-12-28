@@ -1,6 +1,7 @@
 package ai.intelli.data.edith
 
 import ai.intelli.data.remote.PromptExpansion
+import ai.intelli.domain.model.ChatMessage
 
 /**
  * A chat reply as words. Every agent stores more than the reply in a message's text: the model's thinking
@@ -48,6 +49,14 @@ object EdithText {
             r.text.isBlank() -> "Error: ${r.error}"
             else -> "${r.text}\n\nError: ${r.error}"
         }
+    }
+
+    /** Strip hidden content before pagination. Keep tool-only rows useful even without include_tools. */
+    fun readable(message: ChatMessage): String? {
+        val text = report(message.content)
+        if (text.isNotBlank()) return text
+        if (message.toolCalls.isNotEmpty()) return "[Tool calls: ${message.toolCalls.size}]"
+        return null
     }
 
     private fun unescape(s: String) = s.replace("\\\"", "\"").replace("\\n", " ").replace("\\t", " ").replace("\\\\", "\\")

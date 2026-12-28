@@ -2,10 +2,14 @@ package ai.intelli.ui.edith
 
 import ai.intelli.data.edith.EdithPreferences as P
 import ai.intelli.i18n.L
+import ai.intelli.ui.settings.LocalSettingsPresented
 import ai.intelli.ui.settings.SettingsSection
 import ai.intelli.ui.settings.components.*
 import ai.intelli.ui.settings.search.SearchableSetting
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -21,19 +25,25 @@ import android.widget.Toast
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 
 @Composable
 internal fun WakeEdith(open: (SettingsSection) -> Unit) {
     val context = LocalContext.current
     val enabled by P.enabled.state.collectAsState()
-    val phraseMode = P.hotword.state.collectAsState().value == "phrase"
+    val hotword by P.hotword.state.collectAsState()
+    val phraseMode = hotword == "phrase"
     searchDependency(!phraseMode, "edith.settings.trigger", L.edith.settings.trigger) {
         it == "settings.targets.wake" || it == "settings.assistants.match"
     }
     SettingsCardRow {
         EdithHint(L.settings.assistants.listeningWarning)
         SearchableSetting(SettingsSection.EDITH_WAKE, L.edith.settings.trigger, keywords = "wake phrase hotword button", edith = "edith_trigger") {
-            SettingsChoice(L.edith.settings.trigger, P.hotword.state.collectAsState().value,
+            SettingsChoice(L.edith.settings.trigger, hotword,
                 listOf("push" to L.edith.settings.buttonTileHeadset, "phrase" to L.edith.settings.wakePhraseToo), P.hotword::set)
         }
         if (phraseMode) {
@@ -59,7 +69,7 @@ internal fun WakeEdith(open: (SettingsSection) -> Unit) {
                 hint = if (enabled) L.edith.settings.keepsEdithMicrophoneServiceRunningSo else L.edith.settings.turnOnEdithFirstSettingsEdith)
         }
         SettingsRule()
-        SearchableSetting(SettingsSection.EDITH_WAKE, L.edith.settings.headsetButton, hint = L.edith.settings.withHandsFreeOnOnePress, keywords = "earphones bluetooth media", edith = "edith_headset_button") {
+        SearchableSetting(SettingsSection.EDITH_WAKE, L.edith.settings.headsetButton, hint = L.edith.settings.withHandsFreeOnOnePress, keywords = "earphones earbuds bluetooth media double tap wake", edith = "edith_headset_button") {
             SettingsSwitch(L.edith.settings.headsetButton, P.headsetButton.state.collectAsState().value, P.headsetButton::set, hint = L.edith.settings.withHandsFreeOnOnePress)
         }
     }
@@ -89,14 +99,14 @@ internal fun SendPhrases() {
     searchDependency(!cancel, "edith.settings.cancelWithAPhrase", L.edith.settings.cancelWithAPhrase) { it == "edith.settings.cancelPhrases" }
     SettingsCardRow {
         SearchableSetting(SettingsSection.EDITH_SEND, L.edith.settings.sendWithAPhrase, hint = L.edith.settings.endWithOneOfTheseAnd, keywords = "send word voice command", edith = "edith_send_phrases_on") {
-            SettingsSwitch(L.edith.settings.sendWithAPhrase, P.sendPhrasesOn.state.collectAsState().value, P.sendPhrasesOn::set, hint = L.edith.settings.endWithOneOfTheseAnd)
+            SettingsSwitch(L.edith.settings.sendWithAPhrase, send, P.sendPhrasesOn::set, hint = L.edith.settings.endWithOneOfTheseAnd)
         }
         if (send) SearchableSetting(SettingsSection.EDITH_SEND, L.edith.settings.sendPhrases, edith = "edith_send_phrases") {
             Phrases(L.edith.settings.sendPhrases, sendList, cancelList, J.SUGGESTED_SEND) { P.sendPhrases.set(J.format(it)) }
         }
         SettingsRule()
         SearchableSetting(SettingsSection.EDITH_SEND, L.edith.settings.cancelWithAPhrase, hint = L.edith.settings.endWithOneOfTheseAnd2, keywords = "discard word voice command", edith = "edith_cancel_phrases_on") {
-            SettingsSwitch(L.edith.settings.cancelWithAPhrase, P.cancelPhrasesOn.state.collectAsState().value, P.cancelPhrasesOn::set, hint = L.edith.settings.endWithOneOfTheseAnd2)
+            SettingsSwitch(L.edith.settings.cancelWithAPhrase, cancel, P.cancelPhrasesOn::set, hint = L.edith.settings.endWithOneOfTheseAnd2)
         }
         if (cancel) SearchableSetting(SettingsSection.EDITH_SEND, L.edith.settings.cancelPhrases, edith = "edith_cancel_phrases") {
             Phrases(L.edith.settings.cancelPhrases, cancelList, sendList, J.SUGGESTED_CANCEL) { P.cancelPhrases.set(J.format(it)) }
@@ -176,9 +186,17 @@ private fun Phrases(
         else -> null
     }
     EdithInset {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(L.settings.targets.phraseCount(title, phrases.size), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) L.common.done else L.common.edit) }
+        val action = if (expanded) L.common.done else L.common.edit
+        Box(Modifier.fillMaxWidth().settingsFocusRing().semantics {
+            stateDescription = if (expanded) L.components.a11y.expanded else L.components.a11y.collapsed
+        }.clickable(role = Role.Button, onClickLabel = action) { expanded = !expanded }.heightIn(min = 48.dp),
+            contentAlignment = Alignment.CenterStart) {
+            SettingsActions(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                Text(L.settings.targets.phraseCount(title, phrases.size), Modifier.padding(end = 8.dp),
+                    style = MaterialTheme.typography.titleMedium)
+                Text(action, Modifier.clearAndSetSemantics {}, color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge)
+            }
         }
         if (!expanded) return@EdithInset
         if (phrases.isEmpty()) Text(L.edith.settings.noPhrasesYet)
@@ -186,9 +204,11 @@ private fun Phrases(
             phrases.forEach { phrase ->
                 TextButton(onClick = {
                     if (phrases.size == 1) confirm = true else change(phrases - phrase)
-                }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(phrase, Modifier.weight(1f, fill = false))
-                    Icon(Icons.Outlined.Close, L.common.remove)
+                }, modifier = Modifier.heightIn(min = 48.dp).semantics {
+                    contentDescription = "${L.common.remove} · $phrase"
+                }) {
+                    Text(phrase, Modifier.weight(1f, fill = false).clearAndSetSemantics {})
+                    Icon(Icons.Outlined.Close, null)
                 }
             }
         }
@@ -206,8 +226,9 @@ private fun Phrases(
             if (phrases.isNotEmpty()) TextButton(onClick = { confirm = true }) { Text(L.edith.settings.removeAll) }
         }
     }
-    if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text(title) },
-        text = { Text(if (wake) L.settings.assistants.resetWake else L.settings.assistants.clearPhrases) },
+    if (confirm && LocalSettingsPresented.current) AlertDialog(onDismissRequest = { confirm = false }, title = { Text(title) },
+        text = { Text(if (wake) L.settings.assistants.resetWake else L.settings.assistants.clearPhrases,
+            Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = { TextButton(onClick = {
             change(if (wake) listOf(P.wakePhrase.default) else emptyList())
             confirm = false

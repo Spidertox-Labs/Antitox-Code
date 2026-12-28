@@ -237,7 +237,7 @@ fun AppUpdateDialog(
                         }
                         .padding(10.dp)
                 ) {
-                    // One numbered row per version.json changelog entry
+                    // One numbered row per published changelog entry
                     val changelogItems = updateInfo.changelog.ifEmpty { listOf(L.updater.appUpdate.performanceOptimizations, L.updater.appUpdate.stabilityAndUiImprovements) }
                     Column(
                         modifier = Modifier

@@ -12,6 +12,7 @@ import ai.intelli.ui.agents.AgentStatusEntry
 import ai.intelli.ui.chat.ChatViewModel
 import ai.intelli.ui.settings.agents.AgentDestination
 import ai.intelli.ui.settings.components.*
+import ai.intelli.ui.settings.chat.*
 import ai.intelli.ui.settings.home.SettingsHome
 import ai.intelli.ui.settings.terminal.*
 import androidx.lifecycle.viewModelScope
@@ -81,7 +82,7 @@ internal fun ChatSettingsContent(
     SettingsScreen(launch, access, {
         val servers = vm.mcpServers.homeValue()
         remember(servers) { servers.map { it.name } }
-    }, windowVisible, onDismiss, serverDrafts, terminalDrafts, teamRules) { visit, nav ->
+    }, vm.authPreferences.petSettingsJson, windowVisible, onDismiss, serverDrafts, terminalDrafts, teamRules) { visit, nav ->
         SideEffect { teamRules.keys.removeAll { !nav.contains(it) } }
         val route = visit.route
         SideEffect { serverDrafts.keys.removeAll { !nav.contains(it) } }
@@ -105,9 +106,14 @@ internal fun ChatSettingsContent(
                 CHAT_NAVIGATION, HOME_SCREEN, FLOATING_PILLS ->
                     ai.intelli.ui.settings.home.SettingsDirectory(section, access, nav::open) {
                         if (section == CONNECTIONS) ai.intelli.ui.settings.connections.RuntimeSummary(vm.isBridgeOnline.homeValue(), vm.isServerOnline.homeValue())
-                        else ai.intelli.ui.settings.chat.LayoutKey(section, vm.chatHeaderItems.homeValue(), floating,
-                            vm.isDevModeEnabled.homeValue(), vm.floatingSwitcherHandleIcon.homeValue(),
-                            vm.floatingSwitcherItems.homeValue(), vm.floatingSwitcherOrientation.homeValue())
+                        else if (section == CHAT_NAVIGATION) ChatLayoutKey(
+                            vm.authPreferences, vm.chatHeaderItems.homeValue(), floating, vm.isDevModeEnabled.homeValue(),
+                            vm.floatingSwitcherHandleIcon.homeValue(), vm.floatingSwitcherOrientation.homeValue()
+                        )
+                        else if (section == FLOATING_PILLS) PillLayoutKey(
+                            vm.authPreferences, vm.floatingSwitcherHandleIcon.homeValue(),
+                            vm.floatingSwitcherItems.homeValue(), vm.floatingSwitcherOrientation.homeValue()
+                        )
                     }
                 BATTERY -> BatteryPage(nav::open)
                 NOTIFICATIONS -> ai.intelli.ui.settings.notifications.NotificationsPage(nav::open)
@@ -124,7 +130,7 @@ internal fun ChatSettingsContent(
                 APPEARANCE -> AppearancePage(nav::open)
                 CHAT_WALLPAPER -> ChatWallpaperPage()
                 GLASS_MOTION -> GlassMotionPage()
-                CUSTOM_FONTS -> CustomFontsPage(chatFontScale, nav.caller(visit.id) in setOf(TERMINAL, TERMINAL_TEXT))
+                CUSTOM_FONTS -> CustomFontsPage(vm.authPreferences, chatFontScale, nav.caller(visit.id) in setOf(TERMINAL, TERMINAL_TEXT))
                 TEXT_SIZE -> TextSizePage(
                     vm.chatFontScale.collectAsState(initial = chatFontScale).value, vm::setChatFontScale, nav.caller(visit.id) == CHAT_NAVIGATION
                 ) { scale ->
@@ -132,22 +138,17 @@ internal fun ChatSettingsContent(
                     AppFontScale.restart(context)
                 }
                 READ_ALOUD -> ai.intelli.ui.settings.speech.ReadAloudSettings()
-                CHAT_JUMP -> ai.intelli.ui.settings.chat.JumpButtonPage { nav.back() }
-                MESSAGE_DETAILS, AGENT_STEPS, CHAT_LINKS, AGENT_PICKER, CHAT_HEADER, CHAT_SIDEBAR -> ai.intelli.ui.settings.chat.ChatNavigationPage(
-                    section = section,
-                    floating = floating, telemetry = vm.isDevModeEnabled.homeValue(),
-                    chatHeaderItems = vm.chatHeaderItems.homeValue(),
-                    onSetChatHeaderItems = vm::setChatHeaderItems,
-                    groupAgentSteps = vm.groupAgentSteps.homeValue(),
-                    onToggleGroupAgentSteps = vm::setGroupAgentSteps,
-                    groupStepsMin = vm.groupStepsMin.homeValue(),
-                    onSetGroupStepsMin = vm::setGroupStepsMin,
-                    showMessageStats = vm.showMessageStats.homeValue(),
-                    onToggleShowMessageStats = vm::setShowMessageStats
-                )
-                BOTTOM_NAVIGATION -> ai.intelli.ui.settings.chat.BottomNavigationPage(vm.authPreferences)
-                PILL_HANDLE, PILL_PAGES, PILL_OVERVIEW, PILL_POSITION -> ai.intelli.ui.settings.chat.FloatingPillsSubScreen(
-                    section = section, open = nav::open,
+                CHAT_JUMP -> JumpButtonPage { nav.back() }
+                MESSAGE_DETAILS -> MessageDetailsPage(vm.showMessageStats.homeValue(), vm::setShowMessageStats, chatFontScale)
+                AGENT_STEPS -> AgentStepsPage(vm.groupAgentSteps.homeValue(), vm::setGroupAgentSteps,
+                    vm.groupStepsMin.homeValue(), vm::setGroupStepsMin, chatFontScale)
+                CHAT_LINKS -> LinkSettings(vm.authPreferences)
+                AGENT_PICKER -> AgentPickerPage()
+                CHAT_HEADER -> ChatHeaderPage(vm.chatHeaderItems.homeValue(), vm::setChatHeaderItems, floating, vm.isDevModeEnabled.homeValue())
+                CHAT_SIDEBAR -> ChatSidebarPage()
+                BOTTOM_NAVIGATION -> BottomNavigationPage(vm.authPreferences)
+                PILL_HANDLE, PILL_PAGES, PILL_OVERVIEW, PILL_POSITION -> FloatingPillsSubScreen(
+                    section = section, open = nav::open, prefs = vm.authPreferences,
                     floatingSwitcherOrientation = vm.floatingSwitcherOrientation.homeValue(),
                     floatingSwitcherItems = vm.floatingSwitcherItems.homeValue(),
                     floatingSwitcherAutoCollapseSec = vm.floatingSwitcherAutoCollapseSec.homeValue(),
@@ -202,7 +203,7 @@ internal fun ChatSettingsContent(
                 COMMANDS, AGY_RULES, AGY_PROJECTS, AGY_APPROVAL, ACP, LOCAL, LOCAL_RUNTIME, LOCAL_MODELS, LOCAL_DEFAULTS,
                 CLAUDE, OPENCODE, CODEX, DSH, CLAUDE_PAGE, OPENCODE_PAGE, CODEX_PAGE, DSH_PAGE ->
                     AgentDestination(vm, visit, nav, agentStatuses)
-                MESSAGE_QUEUE -> ai.intelli.ui.settings.chat.MessageQueueSettings(vm.messageQueue)
+                MESSAGE_QUEUE -> MessageQueueSettings(vm.messageQueue)
                 STEM_RENDERING, STEM_BUNDLE, STEM_INSTRUCTIONS -> StemRenderingScreen(section, nav::open)
                 TEAMS, TEAMS_HISTORY, TEAMS_FRESH, TEAMS_NOTIFICATIONS,
                 TEAMS_BUDGET, TEAMS_KNOWLEDGE, TEAMS_RULE, TEAMS_CARRY ->
@@ -215,18 +216,22 @@ internal fun ChatSettingsContent(
                 EDITH_COMMAND_CENTER, EDITH_CONVERSATION, EDITH_OUTSIDE, EDITH_AVATAR,
                 EDITH_VISIBILITY, EDITH_CONTEXT, EDITH_FRESH ->
                     ai.intelli.ui.edith.EdithSettingsScreen(section, agentStatuses, edithChecks, nav::open)
-                HOME_TERMINAL -> LegacyCardColumn { LauncherSettings() }
+                HOME_TERMINAL -> LegacyCardColumn { LauncherSettings(vm.authPreferences) }
                 HOME_WIDGETS, HOME_LOOK, HOME_CHATS, HOME_MENU, HOME_SCRIPTS, HOME_SECURITY ->
                     LegacyCardColumn { ai.intelli.ui.homescreen.HomeScreenSettingsCard(section, nav::open) }
                 FILE_PICKER -> LegacyCardColumn { ai.intelli.ui.files.FilePickerSettingsCard() }
                 UTILITIES -> Unit // Empty compatibility ID, excluded by SettingsAvailability.
-                GITHUB, GITHUB_ACCOUNT, GITHUB_IDENTITY, GITHUB_REPOS -> GitHubScreen(section, nav::open) { project ->
+                GITHUB, GITHUB_ACCOUNT, GITHUB_IDENTITY, GITHUB_REPOS -> GitHubScreen(
+                    section, nav::open, fromOverview = nav.caller(visit.id) == GITHUB
+                ) { project ->
                     if (nav.visit.id != visit.id || nav.searchOpen) return@GitHubScreen
                     IdeDaemonManager.setActiveProject(project)
                     vm.onProjectChanged(project.path)
                     nav.done()
                 }
-                GITLAB, GITLAB_ACCOUNT, GITLAB_IDENTITY, GITLAB_REPOS -> GitLabScreen(section, nav::open) { project ->
+                GITLAB, GITLAB_ACCOUNT, GITLAB_IDENTITY, GITLAB_REPOS -> GitLabScreen(
+                    section, nav::open, fromOverview = nav.caller(visit.id) == GITLAB
+                ) { project ->
                     if (nav.visit.id != visit.id || nav.searchOpen) return@GitLabScreen
                     IdeDaemonManager.setActiveProject(project)
                     vm.onProjectChanged(project.path)

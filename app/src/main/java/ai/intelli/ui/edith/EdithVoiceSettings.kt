@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.*
 import ai.intelli.data.edith.EdithVoice
 import ai.intelli.ui.settings.speech.VoiceSettings
 import ai.intelli.ui.settings.speech.VoiceTest
+import ai.intelli.ui.settings.speech.VoiceHint
 
 @Composable
 internal fun VoiceOutput(open: (SettingsSection) -> Unit) {
@@ -39,7 +40,7 @@ internal fun Delivery() {
     SettingsCardRow {
         SearchableSetting(SettingsSection.EDITH_DELIVERY, L.common.speed, keywords = "voice rate talking fast slow", edith = "edith_voice_speed") {
             EdithInset {
-                if (profile.provider == ai.intelli.data.audio.speech.VoiceProvider.ELEVEN) EdithHint(L.speech.elevenSpeed)
+                if (profile.provider == ai.intelli.data.audio.speech.VoiceProvider.ELEVEN) VoiceHint(L.speech.elevenSpeed)
                 SettingsSlider(L.common.speed, P.ttsRate.state.collectAsState().value.toFloat(), 0.5f..2f, 0,
                     format = { L.settings.assistants.speedValue("%.1f".format(it)) }, adjustment = .1f, numericButtons = true, onChange = { P.ttsRate.set(it) })
             }
@@ -47,7 +48,7 @@ internal fun Delivery() {
         SettingsRule()
         SearchableSetting(SettingsSection.EDITH_DELIVERY, L.edith.settings.pitch, keywords = "voice tone high low", edith = "edith_voice_pitch") {
             EdithInset {
-                if (!profile.hasPitch) EdithHint(L.speech.pitchFallback)
+                if (!profile.hasPitch) VoiceHint(L.speech.pitchFallback)
                 SettingsSlider(L.edith.settings.pitch, P.ttsPitch.state.collectAsState().value.toFloat(), 0.5f..2f, 0,
                     format = { "%.1f".format(it) }, adjustment = .1f, numericButtons = true, onChange = { P.ttsPitch.set(it) })
             }

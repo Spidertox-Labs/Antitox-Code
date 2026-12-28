@@ -12,6 +12,7 @@ import ai.intelli.ui.components.ChatHeaderButton
 import ai.intelli.ui.components.bouncyVerticalScroll
 import ai.intelli.ui.components.showFilePickerUnavailable
 import ai.intelli.ui.components.tryLaunchFilePicker
+import ai.intelli.ui.foundation.dropdownOutline
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -77,7 +78,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -710,7 +710,7 @@ fun BrowserScreen(
                                             )
                                         }
                                         Box(modifier = Modifier.graphicsLayer { alpha = if (showHostOnly) 0f else 1f }) {
-                                            innerTextField()
+                                            ai.intelli.ui.components.FieldViewport(innerTextField)
                                         }
                                     }
                                 }
@@ -2066,7 +2066,7 @@ private fun SearchHistoryOverlay(
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surfaceContainer,
-            shadowElevation = 2.dp
+            border = dropdownOutline()
         ) {
             Column(
                 modifier = Modifier

@@ -1198,7 +1198,7 @@ fun IdeScreen(
                                                     fontFamily = FontFamily.Monospace
                                                 )
                                             }
-                                            innerTextField()
+                                            ai.intelli.ui.components.FieldViewport(innerTextField)
                                         }
                                     )
                                     if (findQuery.isNotEmpty()) {
