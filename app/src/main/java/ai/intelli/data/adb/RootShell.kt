@@ -61,9 +61,9 @@ object RootShell {
 
     fun notReadyMessage(): String? = when (_state.value.check) {
         Check.GRANTED -> null
-        Check.NO_SU -> "This phone has no su (not rooted, or the root manager hides su from Intelli)."
-        Check.DENIED -> "Root was denied to Intelli. Allow Intelli in the root manager (Magisk / KernelSU / APatch), then tap Check root in Intelli → Settings → ADB Connect → Root."
-        else -> "Root hasn't been checked yet. Open Intelli → Settings → ADB Connect → Root and tap Check root."
+        Check.NO_SU -> "This phone has no su (not rooted, or the root manager hides su from Antitox Code)."
+        Check.DENIED -> "Root was denied to Antitox Code. Allow Antitox Code in the root manager (Magisk / KernelSU / APatch), then tap Check root in Antitox Code → Settings → ADB Connect → Root."
+        else -> "Root hasn't been checked yet. Open Antitox Code → Settings → ADB Connect → Root and tap Check root."
     }
 
     /** Starts `su -c [script]` (stdout and stderr together). */

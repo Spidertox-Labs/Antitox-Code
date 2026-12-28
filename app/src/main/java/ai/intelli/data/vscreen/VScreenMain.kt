@@ -33,11 +33,11 @@ object VScreenMain {
             val reply = VScreenHidden.callProvider(authority, userId, VScreenBinderProvider.METHOD_BINDER, token,
                 Bundle().apply { putBinder(VScreenBinderProvider.EXTRA_BINDER, service) })
             if (reply?.getBoolean(VScreenBinderProvider.EXTRA_OK) != true) {
-                Log.e(TAG, "Intelli didn't accept the helper (stale token?)")
+                Log.e(TAG, "Antitox Code didn't accept the helper (stale token?)")
                 exitProcess(1)
             }
         } catch (e: Throwable) {
-            Log.e(TAG, "Can't reach Intelli's provider $authority", e)
+            Log.e(TAG, "Can't reach Antitox Code's provider $authority", e)
             exitProcess(1)
         }
         // Intelli never called in: don't linger

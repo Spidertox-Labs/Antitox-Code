@@ -366,7 +366,7 @@ object PrivateSpace {
      * the terminal) replaced it. Fingerprint and PIN both turn off, so only the master password opens the space.
      */
     private fun keysTampered() {
-        Log.w(TAG, "A Private Space key was replaced outside Intelli: fingerprint and PIN turned off")
+        Log.w(TAG, "A Private Space key was replaced outside Antitox Code: fingerprint and PIN turned off")
         SpaceHardwareKeys.deleteAll()
         synchronized(lock) {
             device.remove("pin")
@@ -994,7 +994,7 @@ object PrivateSpace {
 
     // ---------------- clipboard ----------------
 
-    private const val CLIP_LABEL = "Intelli Private Space"
+    private const val CLIP_LABEL = "Antitox Code Private Space"
     /** In the copied clip's extras: a Private Space secret (see [isPrivateClip]). */
     private const val CLIP_MARK = "ai.intelli.privatespace.SECRET"
     // ClipDescription.EXTRA_IS_SENSITIVE (API 33); older Android versions ignore it

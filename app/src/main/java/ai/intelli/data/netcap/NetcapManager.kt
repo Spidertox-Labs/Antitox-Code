@@ -461,7 +461,7 @@ object NetcapManager {
             // an agent asking: installing a system certificate needs the user's OK, like starting a capture
             "cert_install", "cert_remove" -> {
                 if (!Prefs.agentsMayStart(appContext)) {
-                    reply(id) { put("error", "The user has not allowed agents to change the certificate. Ask them to use the buttons in Intelli: Settings → Network Interceptor → Certificate.") }
+                    reply(id) { put("error", "The user has not allowed agents to change the certificate. Ask them to use the buttons in Antitox Code: Settings → Network Interceptor → Certificate.") }
                     return
                 }
                 val r = if (m.optString("type") == "cert_install") NetcapCert.install(appContext) else NetcapCert.remove(appContext)
@@ -473,11 +473,11 @@ object NetcapManager {
     /** Starts the VPN for [apps]; null when it runs, else why not (sent back to the agent). */
     private suspend fun startCaptureError(apps: List<String>, byAgent: Boolean): String? {
         if (byAgent && !Prefs.agentsMayStart(appContext)) {
-            return "The user has not allowed agents to start captures. Ask them to start the capture in Intelli " +
+            return "The user has not allowed agents to start captures. Ask them to start the capture in Antitox Code " +
                 "(Settings → Network Interceptor) or to turn on \"Agents may start a capture\" there; you can read what they capture."
         }
         if (apps.isEmpty()) return "name the apps to capture (package names)"
-        if (apps.contains(appContext.packageName)) return "Intelli can't capture its own traffic (agents and the engine run as Intelli); use the proxy port 127.0.0.1:$proxyPort for terminal tools"
+        if (apps.contains(appContext.packageName)) return "Antitox Code can't capture its own traffic (agents and the engine run as Antitox Code); use the proxy port 127.0.0.1:$proxyPort for terminal tools"
         val missing = apps.filter { runCatching { appContext.packageManager.getPackageInfo(it, 0) }.isFailure }
         if (missing.isNotEmpty()) return "not installed: ${missing.joinToString()}"
         return NetcapVpnService.startCapture(appContext, apps).exceptionOrNull()?.message

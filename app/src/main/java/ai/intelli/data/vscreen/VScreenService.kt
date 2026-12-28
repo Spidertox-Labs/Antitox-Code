@@ -65,7 +65,7 @@ class VScreenService() : Binder() {
             synchronized(lock) { if (ownerUid == -1) ownerUid = caller }
         }
         if (caller != ownerUid) {
-            reply?.writeException(SecurityException("not Intelli's caller"))
+            reply?.writeException(SecurityException("not Antitox Code's caller"))
             return true
         }
         try {
@@ -73,7 +73,7 @@ class VScreenService() : Binder() {
                 TRANSACTION_INIT -> {
                     val token = data.readStrongBinder()
                     // Intelli gone: no orphan screen keeps apps running
-                    runCatching { token?.linkToDeath({ Log.i(TAG, "Intelli died: closing"); runCatching { onMain { release() } }; exitProcess(0) }, 0) }
+                    runCatching { token?.linkToDeath({ Log.i(TAG, "Antitox Code died: closing"); runCatching { onMain { release() } }; exitProcess(0) }, 0) }
                     initialized = true
                     reply?.writeNoException()
                     reply?.writeInt(android.os.Process.myUid())
@@ -231,7 +231,7 @@ class VScreenService() : Binder() {
 
     companion object {
         private const val TAG = "VScreenHelper"
-        const val NAME = "Intelli virtual screen"
+        const val NAME = "Antitox Code virtual screen"
         const val DESCRIPTOR = "ai.intelli.data.vscreen.VScreenService"
         /** Display.FLAG_TRUSTED (hidden), as the display reports it. */
         private const val FLAG_DISPLAY_TRUSTED = 1 shl 7

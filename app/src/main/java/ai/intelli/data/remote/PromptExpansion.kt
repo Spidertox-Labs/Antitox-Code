@@ -133,19 +133,19 @@ object PromptExpansion {
         val skill = skillName?.let { name -> plugin.skills.firstOrNull { it.name == name } }
         if (skill != null) {
             val name = skill.name
-            lines += "The user wants you to use the custom Intelli plugin \"${plugin.name}\" (id: ${plugin.id}) and its skill \"$name\"."
+            lines += "The user wants you to use the custom Antitox Code plugin \"${plugin.name}\" (id: ${plugin.id}) and its skill \"$name\"."
             lines += "- Read the skill file fully before acting: ${skill.path}"
             skill.detailDir?.let { lines += "- Its detail files are in $it/ — open them only when the skill refers to them." }
             lines += "- If you cannot read that file but have the MCP server \"$server\", call its get_skill tool with name \"$name\" instead."
         } else {
-            lines += "The user wants you to use the custom Intelli plugin \"${plugin.name}\" (id: ${plugin.id})" + (if (plugin.description.isNotBlank()) ": ${plugin.description}" else ".")
+            lines += "The user wants you to use the custom Antitox Code plugin \"${plugin.name}\" (id: ${plugin.id})" + (if (plugin.description.isNotBlank()) ": ${plugin.description}" else ".")
             val skills = plugin.skills.map { it.name }
             val skillsDir = plugin.skills.firstOrNull()?.path?.substringBeforeLast('/')
             if (skillsDir != null) lines += "- Its skills (guides) are in $skillsDir/: ${skills.take(30).joinToString(", ")}${if (skills.size > 30) ", …" else ""}. Read the one that matches the task before acting."
         }
         // The skill text arrives either way; only the plugin's own tools need its MCP server
         lines += if (plugin.toolCount > 0) {
-            "- The plugin's own tools come from the MCP server \"$server\". Check whether the task depends on them. If it does and you don't have that server's tools, stop and ask the user to enable it in MCP settings → Custom Intelli Plugin MCP. If it doesn't, do the task with the tools you already have."
+            "- The plugin's own tools come from the MCP server \"$server\". Check whether the task depends on them. If it does and you don't have that server's tools, stop and ask the user to enable it in MCP settings → Custom Antitox Code Plugin MCP. If it doesn't, do the task with the tools you already have."
         } else {
             "- This plugin has no tools of its own: follow its instructions with the tools you already have."
         }
@@ -153,7 +153,7 @@ object PromptExpansion {
         val others = BrowserExtensionManager.instance.extensions.filter { it.isEnabled && it.id != plugin.id && it.skills.isNotEmpty() }
         if (others.isNotEmpty()) {
             val listed = others.take(10).joinToString("; ") { other -> "${other.id} (${other.skills.first().path.substringBeforeLast('/')}/)" }
-            lines += "- If this plugin depends on another custom Intelli plugin, also read that plugin's matching skill before using it. Other installed plugins with skills: $listed${if (others.size > 10) "; …" else ""}."
+            lines += "- If this plugin depends on another custom Antitox Code plugin, also read that plugin's matching skill before using it. Other installed plugins with skills: $listed${if (others.size > 10) "; …" else ""}."
         }
         return lines.joinToString("\n")
     }
@@ -185,7 +185,7 @@ object PromptExpansion {
             add(SlashCommandItem(IntelliGuide.COMMAND, "/intelli", ai.intelli.i18n.L.chat.appGuide.description,
                 "skill", argumentHint = ai.intelli.i18n.L.chat.appGuide.question, pinned = true))
         }
-        add(SlashCommandItem("plu", "/plu:", "Use a custom Intelli plugin and its skills", "plugin"))
+        add(SlashCommandItem("plu", "/plu:", "Use a custom Antitox Code plugin and its skills", "plugin"))
         addAll(ai.intelli.data.egm.EgmManager.slashItems())
         addAll(CustomSlashCommands.slashItems())
     }

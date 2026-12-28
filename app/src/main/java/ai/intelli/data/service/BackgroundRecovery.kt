@@ -62,7 +62,7 @@ class BackgroundRecoveryReceiver : BroadcastReceiver() {
                 IntelliService.restoreAfterBoot(app)
                 PetFloating.attach(app)
             } catch (e: Exception) {
-                Log.w("BackgroundRecovery", "Could not restore Intelli after boot", e)
+                Log.w("BackgroundRecovery", "Could not restore Antitox Code after boot", e)
             } finally {
                 pending.finish()
             }

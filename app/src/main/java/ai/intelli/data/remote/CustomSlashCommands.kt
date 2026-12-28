@@ -29,12 +29,12 @@ object CustomSlashCommands {
     val DEFAULTS = listOf(
         CustomSlashCommand(
             name = "custom_plugin",
-            description = "Create a custom Intelli plugin with the plugin developer MCP",
+            description = "Create a custom Antitox Code plugin with the plugin developer MCP",
             expansion = """
                 The user wants to create a custom Intelli plugin: a package that gives you MCP tools and/or skills inside the Intelli app (tools can automate websites in the app's browser). What it should do: ${'$'}ARGUMENTS
                 If that is empty or unclear, first ask what the plugin should do and on which website, then continue.
 
-                1. Check that you have the Custom Intelli Plugin Developer MCP for this agent: its tools start with webview_extension_ (server custom_plugin_developer_mcp, or webview_extension_developer_mcp in older setups). If you don't have them, stop and tell the user to open MCP settings, add the "Custom Intelli Plugin Developer" preset, then reload tools or start a new chat and send this command again. Don't build the plugin without it: the SDK docs, installer, tests and logs come from that server.
+                1. Check that you have the Custom Intelli Plugin Developer MCP for this agent: its tools start with webview_extension_ (server custom_plugin_developer_mcp, or webview_extension_developer_mcp in older setups). If you don't have them, stop and tell the user to open MCP settings, add the "Custom Antitox Code Plugin Developer" preset, then reload tools or start a new chat and send this command again. Don't build the plugin without it: the SDK docs, installer, tests and logs come from that server.
                 2. Read the SDK before writing code: webview_extension_docs for README.md, developer-mcp.md, lifecycle.md and skills.md, plus chrome-api.md / intelli-api.md for the APIs you use. Use only documented APIs.
                 3. Create a draft with webview_extension_create and write files with webview_extension_write_files: a manifest with a version and an icon (an SVG written as text), narrow host permissions, tools that validate their arguments, and skills/<name>.md guides that explain how to use the tools for real tasks.
                 4. Install with webview_extension_install, list its tools with webview_extension_test, then really exercise the main tools. On errors read webview_extension_logs, fix the draft, raise the version and install again until it works.
@@ -43,7 +43,7 @@ object CustomSlashCommands {
         ),
         CustomSlashCommand(
             name = "mini_app",
-            description = "Build a mini app (an app inside Intelli) with the Mini App Developer MCP",
+            description = "Build a mini app (an app inside Antitox Code) with the Mini App Developer MCP",
             expansion = """
                 The user wants a mini app: a small app that runs inside Intelli (HTML/CSS/JS with Intelli's native SDK for storage, files, network, notifications and more), with its own icon and Recents card. What it should do: ${'$'}ARGUMENTS
                 If that is empty or unclear, first ask what the app should do, then continue.
@@ -78,7 +78,7 @@ object CustomSlashCommands {
         ),
         CustomSlashCommand(
             name = "browser_mcp",
-            description = "Do a task in Intelli's built-in browser with the Browser Automation MCP",
+            description = "Do a task in Antitox Code's built-in browser with the Browser Automation MCP",
             expansion = """
                 Use Intelli's built-in browser to do this: ${'$'}ARGUMENTS
                 If that is empty or unclear, first ask the user what to do and on which website, then continue.
@@ -102,7 +102,7 @@ object CustomSlashCommands {
                 If that is empty or unclear, first ask the user what they want done, then continue.
 
                 1. Check that you have the Android Automation MCP: its tools start with android_ (server android_automation_mcp), such as android_get_ui_tree, android_screenshot and android_tap. It might not be set up yet. If you don't have these tools, or they return an error saying a permission is missing, stop and tell the user how to set it up:
-                   - Allow it: open Intelli → Settings → Android Automation, tap "Open Accessibility" and turn on "Intelli Android Automation". On Android 13+, if the switch is greyed out ("Restricted setting"), tap "Open App info" on that page, then ⋮ (top right) → Allow restricted settings, and try again. If shell access is set up, the "Turn on with ADB / Shizuku / Root" button on that page does it in one tap.
+                   - Allow it: open Intelli → Settings → Android Automation, tap "Open Accessibility" and turn on "Antitox Code Android Automation". On Android 13+, if the switch is greyed out ("Restricted setting"), tap "Open App info" on that page, then ⋮ (top right) → Allow restricted settings, and try again. If shell access is set up, the "Turn on with ADB / Shizuku / Root" button on that page does it in one tap.
                    - Optional: for key presses, installing, uninstalling, force-stopping apps and shell commands, set up shell access in Intelli → Settings → ADB Connect: ADB (Wireless debugging), Shizuku or Root.
                    - Add the MCP. For Antigravity: Settings → MCP Servers & Tools, tap the "Android Automation" preset, and save. For Claude Code: Settings → Claude Code → MCP servers, and tap the "Android Automation" preset.
                    - Then reload the tools or start a new chat, and send this command again.

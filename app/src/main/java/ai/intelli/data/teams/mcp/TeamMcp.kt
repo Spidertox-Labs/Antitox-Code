@@ -14,7 +14,7 @@ import org.json.JSONObject
  */
 object TeamMcp {
 
-    const val INSTRUCTIONS = "Your tools as a member of the user's AI company in Intelli: who your colleagues are, your tasks, and " +
+    const val INSTRUCTIONS = "Your tools as a member of the user's AI company in Antitox Code: who your colleagues are, your tasks, and " +
         "your memory and conversation history. Only for team members; other chats are refused."
 
     private const val PROTOCOL = "2025-06-18"
@@ -58,7 +58,7 @@ object TeamMcp {
                     val args = params.optJSONObject("arguments") ?: JSONObject()
                     if (admin) return ok(id, TeamAdminTools.call(name, args))
                     val sessionId = caller(pathToken, args, params.optJSONObject("_meta"))
-                        ?: return ok(id, TeamTools.refuse("Not a team member's chat: these tools only work for Intelli team members."))
+                        ?: return ok(id, TeamTools.refuse("Not a team member's chat: these tools only work for Antitox Code team members."))
                     if (!TeamCore.isTurnLive(sessionId)) return ok(id, TeamTools.refuse("Not a team member's turn right now."))
                     ok(id, TeamTools.call(sessionId, name, args))
                 }

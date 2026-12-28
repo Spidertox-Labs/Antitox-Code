@@ -111,7 +111,7 @@ internal object IntelliGuide {
             null
         }
         if (path != null && host == activeHost()) {
-            "Use the Intelli app guide for this request. Read `$path` first (expand ~ to your home directory). " +
+            "Use the Antitox Code app guide for this request. Read `$path` first (expand ~ to your home directory). " +
                 "Search its references for relevant labels and steps. If the file is inaccessible, use the excerpts below.\n" +
                 excerpts(docs, question, 950)
         } else excerpts(docs, question, 4600)
@@ -124,7 +124,7 @@ internal object IntelliGuide {
         UNAVAILABLE
     }
 
-    private const val UNAVAILABLE = "The Intelli guide is unavailable. Explain what you know and flag any uncertain steps."
+    private const val UNAVAILABLE = "The Antitox Code guide is unavailable. Explain what you know and flag any uncertain steps."
     private val words = Regex("""[\p{L}\p{N}]+""")
     private val common = setOf("the", "for", "can", "how", "what", "where", "intelli", "settings", "change",
         "with", "from", "this", "and", "any", "app", "do", "to", "in", "is", "my", "an", "on", "of", "it", "me")
@@ -152,7 +152,7 @@ internal object IntelliGuide {
             }
         }
         return buildString {
-            appendLine("Answer about Intelli in the user's language. These excerpts describe available features. Current values are unknown. If unsure, suggest Settings search.")
+            appendLine("Answer about Antitox Code in the user's language. These excerpts describe available features. Current values are unknown. If unsure, suggest Settings search.")
             if (question.isBlank()) appendLine("Offer a short tour and ask what the user wants to do.")
             val selected = hits.sortedByDescending { it.first }.map { it.second }.ifEmpty {
                 docs.getValue("references/app.md").lineSequence().filter { it.startsWith("## ") }

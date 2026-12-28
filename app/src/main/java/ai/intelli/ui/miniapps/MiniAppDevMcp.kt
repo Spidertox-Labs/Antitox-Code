@@ -40,8 +40,8 @@ import kotlin.coroutines.resume
  */
 object MiniAppDevMcp {
     const val INSTRUCTIONS =
-        "Build, run, debug, sign and install Intelli mini apps (HTML/CSS/JS apps with a native Intelli.* SDK) on this phone. " +
-            "Start with miniapp_guide: it serves the guide bundled with this Intelli version (topic README, then getting-started, manifest " +
+        "Build, run, debug, sign and install Antitox Code mini apps (HTML/CSS/JS apps with a native Antitox Code.* SDK) on this phone. " +
+            "Start with miniapp_guide: it serves the guide bundled with this Antitox Code version (topic README, then getting-started, manifest " +
             "and the API pages you need). Follow it instead of assuming browser, PWA or Cordova behaviour. " +
             "Loop: miniapp_create → miniapp_write_files → miniapp_validate → miniapp_open → miniapp_console / miniapp_eval / miniapp_screenshot → fix " +
             "(open pages reload by themselves when files change). Ship: miniapp_key_status → miniapp_sign → miniapp_install (the user confirms on the phone). " +
@@ -69,7 +69,7 @@ object MiniAppDevMcp {
 
     fun tools(): JSONArray = JSONArray().apply {
         put(tool("miniapp_guide",
-            "START HERE. The mini app guide bundled with this Intelli version: architecture, manifest, permissions, every Intelli.* API, " +
+            "START HERE. The mini app guide bundled with this Antitox Code version: architecture, manifest, permissions, every Antitox Code.* API, " +
                 "UI kit, signing, shared data, this MCP. No topic: the README with the table of contents. Use query to search all pages.",
             emptyList(), true,
             "topic" to prop("string", "Page name, e.g. README, getting-started, manifest, permissions, api-reference, storage, files, network, ui, notifications, background, intents, threads, shared-data, signing-and-distribution, developer-mcp, troubleshooting."),
@@ -88,7 +88,7 @@ object MiniAppDevMcp {
             "name" to prop("string", "Display name."),
             "folder" to prop("string", "Folder name in ~/mini-apps (default: from the name)."),
             "description" to prop("string", "One line shown in Mini Apps."),
-            "theme_color" to prop("string", "Splash / status bar color like #2E7D32 (default: follow the Intelli theme).")))
+            "theme_color" to prop("string", "Splash / status bar color like #2E7D32 (default: follow the Antitox Code theme).")))
         put(tool("miniapp_read_file",
             "List a development app's files (no path), or read one text file (paged).",
             listOf("app_id"), true, appIdProp,
@@ -125,7 +125,7 @@ object MiniAppDevMcp {
             "since" to prop("integer", "Only entries after this time (ms), e.g. the \"now\" of a previous call."),
             "clear" to prop("boolean", "Clear the buffer after reading.")))
         put(tool("miniapp_eval",
-            "Run JavaScript in the development app's page on screen and return the result: read the DOM, click buttons, call Intelli.* APIs, check state. " +
+            "Run JavaScript in the development app's page on screen and return the result: read the DOM, click buttons, call Antitox Code.* APIs, check state. " +
                 "The code is the body of an async function (use return / await); a bare expression returns its value. " +
                 "Console lines printed meanwhile are returned too. Opens the app first if needed.",
             listOf("app_id", "code"), false, appIdProp,
@@ -158,7 +158,7 @@ object MiniAppDevMcp {
                 "Bump the manifest version for every release.",
             listOf("app_id"), false, appIdProp))
         put(tool("miniapp_install",
-            "Open Intelli's install screen on the phone for an .agapp package; the user confirms (Install / Update). Returns what the install would do " +
+            "Open Antitox Code's install screen on the phone for an .agapp package; the user confirms (Install / Update). Returns what the install would do " +
                 "(new, update, downgrade, or why it's refused). Note: a package can't use the id of a development app in ~/mini-apps.",
             listOf("package_path"), false,
             "package_path" to prop("string", "Path of the .agapp, e.g. ~/mini-apps-dist/com.alex.budget-1.0.0.agapp (from miniapp_sign)."),
@@ -259,7 +259,7 @@ object MiniAppDevMcp {
             out.put(JSONObject()
                 .put("id", a.id).put("name", a.name).put("version", a.version)
                 .put("kind", if (a.signed) "installed" else "development")
-                .put("location", if (a.signed) "installed by Intelli (read-only)" else show(context, a.folder))
+                .put("location", if (a.signed) "installed by Antitox Code (read-only)" else show(context, a.folder))
                 .put("entry", a.entry)
                 .put("runs", if (a.signed) !a.tampered else devMode)
                 .apply { if (a.signed) put("signed_by", "${a.developer} (${MiniAppSigning.shortFingerprint(a.signer.orEmpty())})") }
@@ -651,7 +651,7 @@ object MiniAppDevMcp {
             .put("backed_up", b != null)
             .apply {
                 if (b != null) put("backup", JSONObject().put("where", b.path).put("at", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(b.at))))
-                else put("warning", "The key is NOT backed up. If Intelli is uninstalled, its data cleared or the phone lost, apps signed with it can never be updated. " +
+                else put("warning", "The key is NOT backed up. If Antitox Code is uninstalled, its data cleared or the phone lost, apps signed with it can never be updated. " +
                     "Call miniapp_key_backup: the user saves it on the phone with a password.")
             }
     }

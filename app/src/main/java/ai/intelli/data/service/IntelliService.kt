@@ -100,7 +100,7 @@ open class IntelliService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
                     startInBackground(context, intent)
                 }
             } catch (e: RuntimeException) {
-                Log.w(TAG, "Could not start the foreground service from an Intelli screen", e)
+                Log.w(TAG, "Could not start the foreground service from an Antitox Code screen", e)
             }
         }
 
@@ -342,7 +342,7 @@ open class IntelliService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
         val priority = if (wakeLockHeld) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_LOW
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Intelli AI")
+            .setContentTitle("Antitox Code")
             .setContentText(notificationText)
             .setSmallIcon(R.drawable.ic_stat_intelli)
             .setContentIntent(pendingIntent)
@@ -394,7 +394,7 @@ open class IntelliService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
             // An Exit from the notification can happen while an Intelli activity is on screen.
             getSystemService(ActivityManager::class.java)?.appTasks?.forEach { it.finishAndRemoveTask() }
         } catch (e: RuntimeException) {
-            Log.w(TAG, "Could not finish Intelli tasks during Exit", e)
+            Log.w(TAG, "Could not finish Antitox Code tasks during Exit", e)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE)

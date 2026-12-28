@@ -85,11 +85,11 @@ object Scheduler {
     /** The user: Continue the work that waited from before Intelli closed (each turn is told it may have been cut). */
     fun continueHeld() {
         c.db.pendingLetters().filter { isHeld(it) }.forEach { l ->
-            c.db.updateLetterText(l.id, "(Intelli was closed while this waited or ran: check what is already done before redoing anything.) " + l.text)
+            c.db.updateLetterText(l.id, "(Antitox Code was closed while this waited or ran: check what is already done before redoing anything.) " + l.text)
         }
         released = true
         _held.value = Held(0, emptyList())
-        c.db.addActivity("resume", "You continued the work that waited from before Intelli closed")
+        c.db.addActivity("resume", "You continued the work that waited from before Antitox Code closed")
         c.bump()
         kick()
     }
@@ -99,10 +99,10 @@ object Scheduler {
         val list = c.db.pendingLetters().filter { isHeld(it) }
         c.db.markDelivered(list.map { it.id })
         list.mapNotNull { l -> l.taskId?.let { c.db.task(it)?.rootId } }.distinct()
-            .forEach { ai.intelli.data.teams.tasks.TaskEngine.dropTreeQuietly(it, "dropped: Intelli closed while it waited") }
+            .forEach { ai.intelli.data.teams.tasks.TaskEngine.dropTreeQuietly(it, "dropped: Antitox Code closed while it waited") }
         released = true
         _held.value = Held(0, emptyList())
-        c.db.addActivity("resume", "You dropped ${list.size} things that waited from before Intelli closed")
+        c.db.addActivity("resume", "You dropped ${list.size} things that waited from before Antitox Code closed")
         c.bump()
     }
 

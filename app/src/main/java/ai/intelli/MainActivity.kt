@@ -1217,13 +1217,6 @@ class MainActivity : ComponentActivity() {
                                     }
                                 )
 
-                                // PostHog-controlled brand-name preference / vote ("Intelli AI" vs "AntiTox Code")
-                                ai.intelli.ui.branding.BrandNameChoiceHost(
-                                    isIdle = currentViewMode == AppViewMode.CHAT && !supportActiveTask && !supportImeOpen &&
-                                        !showNetworkInspectorDialog && !showSwitcherToolsInstall && incomingFiles == null,
-                                    isSetupDone = setupDone
-                                )
-
                                 // Global Network Inspector Dialog
                                 if (showNetworkInspectorDialog) {
                                     ai.intelli.ui.components.NetworkInspectorDialog(

@@ -423,7 +423,7 @@ object PetFloating : LifecycleOwner, SavedStateRegistryOwner {
         } else if (Build.VERSION.SDK_INT >= 28) {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
-        title = "Intelli pet"
+        title = "Antitox Code pet"
     }
 
     /** [root] with the owners Compose needs, holding a ComposeView with [content]. */
