@@ -32,19 +32,32 @@ private data class Release(
     @SerialName("is_critical") val critical: Boolean = false
 ) {
     fun apk(suffix: String): PublishedApk {
-        val asset = assets["Intelli-v$name$suffix.apk"] ?: throw IOException("Missing APK for v$name$suffix")
-        return PublishedApk(name, suffix, asset.size, asset.sha256)
+        val primaryName = "Antitox-Code-v$name$suffix.apk"
+        val legacyName = "Intelli-v$name$suffix.apk"
+        val (fileName, asset) = when {
+            primaryName in assets -> primaryName to assets.getValue(primaryName)
+            legacyName in assets -> legacyName to assets.getValue(legacyName)
+            else -> throw IOException("Missing APK for v$name$suffix")
+        }
+        return PublishedApk(name, suffix, asset.size, asset.sha256, fileName)
     }
 }
 
 /** Construct download URLs only from a validated tag and the local build variant. */
-class PublishedApk internal constructor(version: String, suffix: String, val size: Long, val sha256: String) {
+class PublishedApk internal constructor(
+    version: String,
+    suffix: String,
+    val size: Long,
+    val sha256: String,
+    fileName: String = "Antitox-Code-v$version$suffix.apk"
+) {
     init {
         require(versionPattern.matches(version) && suffix in setOf("", "-chroot", "-x86_64"))
+        require(fileName == "Antitox-Code-v$version$suffix.apk" || fileName == "Intelli-v$version$suffix.apk")
         require(size in 1..Int.MAX_VALUE.toLong() && shaPattern.matches(sha256))
     }
 
-    val url = "https://github.com/Spidertox-Labs/Antitox-Code/releases/download/v$version/Intelli-v$version$suffix.apk"
+    val url = "https://github.com/Spidertox-Labs/Antitox-Code/releases/download/v$version/$fileName"
 
     internal suspend fun copyVerified(input: InputStream, output: OutputStream, progress: suspend (Long) -> Unit) {
         val digest = MessageDigest.getInstance("SHA-256")
@@ -126,12 +139,13 @@ internal class PublishedUpdates(
         require(versionPattern.matches(installedName))
         val tag = "v$installedName"
         val release = json.decodeFromJsonElement<Tag>(read("https://api.github.com/repos/Spidertox-Labs/Antitox-Code/releases/tags/$tag"))
-        val asset = release.assets.singleOrNull { it.name == "Intelli-$tag-chroot.apk" }
+        val asset = release.assets.singleOrNull { it.name == "Antitox-Code-$tag-chroot.apk" }
+            ?: release.assets.singleOrNull { it.name == "Intelli-$tag-chroot.apk" }
         if (release.draft || release.tag != tag || asset == null || asset.state != "uploaded" ||
             !asset.digest.orEmpty().startsWith("sha256:")) {
             throw IOException("No published chroot APK for $tag")
         }
-        return PublishedApk(installedName, "-chroot", asset.size, asset.digest.orEmpty().removePrefix("sha256:"))
+        return PublishedApk(installedName, "-chroot", asset.size, asset.digest.orEmpty().removePrefix("sha256:"), asset.name)
     }
 
     @Serializable

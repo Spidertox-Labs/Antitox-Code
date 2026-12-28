@@ -142,6 +142,23 @@ class PublishedUpdatesTest {
         assertEquals(List(9) { feedUrl }, requests)
     }
 
+    @Test fun prefersAntitoxCodeAssetNameWhenBothExist() {
+        val dualFiles = listOf("", "-chroot", "-x86_64").joinToString(",") {
+            """"Antitox-Code-v1.0.0$it.apk":{"size":3,"sha256":"$digest"},"Intelli-v1.0.0$it.apk":{"size":3,"sha256":"$digest"}"""
+        }
+        val dualFeed = """{"version_code":10,"version_name":"1.0.0","changelog":["Dual"],
+            "published_at":"2026-12-28T00:00:00Z","assets":{$dualFiles}}"""
+        for (suffix in listOf("", "-chroot", "-x86_64")) {
+            val result = updater(content = dualFeed).checkForUpdates(suffix)!!
+            assertEquals("https://github.com/Spidertox-Labs/Antitox-Code/releases/download/v1.0.0/Antitox-Code-v1.0.0$suffix.apk", result.apk!!.url)
+        }
+        val metadata = """{"draft":false,"tag_name":"v0.9.0","assets":[
+            {"name":"Antitox-Code-v0.9.0-chroot.apk","size":3,"state":"uploaded","digest":"sha256:$digest"},
+            {"name":"Intelli-v0.9.0-chroot.apk","size":3,"state":"uploaded","digest":"sha256:$digest"}]}"""
+        val fallback = updater(status = 503, sameTag = metadata).findChrootBuild()
+        assertTrue(fallback.url.endsWith("/Antitox-Code-v0.9.0-chroot.apk"))
+    }
+
     @Test fun checksumAndSizeAreBothRequiredBeforeInstallation() {
         val apk = updater().checkForUpdates("")!!.apk!!
         fun copy(text: String) = runBlocking {

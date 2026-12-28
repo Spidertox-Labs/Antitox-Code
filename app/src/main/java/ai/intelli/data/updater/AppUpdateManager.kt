@@ -157,14 +157,16 @@ class AppUpdateManager(private val context: Context) {
 
             val release = releaseFor(JSONObject(rawJson)) ?: return@withContext Result.success(null)
 
-            // each release (tag v<version>) has the app as Intelli-v<version>.apk, the chroot build as
-            // Intelli-v<version>-chroot.apk and the x86_64 build as Intelli-v<version>-x86_64.apk
-            // (scripts/build_all_apks.sh): an install keeps getting its own kind
-            val downloadUrl = apkUrl(release.name, BuildConfig.APK_SUFFIX)
+            // Prefer Antitox-Code-v<version><suffix>.apk, falling back to legacy Intelli-v<version><suffix>.apk
+            // so both dual-named releases and older releases work seamlessly.
+            val downloadUrl = if (release.code > BuildConfig.VERSION_CODE) {
+                apkUrls(release.name, BuildConfig.APK_SUFFIX).firstOrNull { isPublished(it) }
+            } else {
+                null
+            }
 
-            if (release.code > BuildConfig.VERSION_CODE && downloadUrl.isNotBlank()) {
-                // Verify that the APK asset is actually published and downloadable on GitHub
-                if (!isPublished(downloadUrl)) {
+            if (release.code > BuildConfig.VERSION_CODE) {
+                if (downloadUrl == null) {
                     // Release is not yet fully published or APK is still building on CI
                     ai.intelli.telemetry.IntelliTelemetry.capture(
                         "app_update_checked",
@@ -246,8 +248,10 @@ class AppUpdateManager(private val context: Context) {
         else -> listOf(L.updater.appUpdateManager.generalImprovementsAndBugFixes)
     }
 
-    private fun apkUrl(versionName: String, suffix: String) =
+    private fun apkUrls(versionName: String, suffix: String): List<String> = listOf(
+        "https://github.com/Spidertox-Labs/Antitox-Code/releases/download/v$versionName/Antitox-Code-v$versionName$suffix.apk",
         "https://github.com/Spidertox-Labs/Antitox-Code/releases/download/v$versionName/Intelli-v$versionName$suffix.apk"
+    )
 
     /** Whether the release file is on GitHub (a release is published before CI has uploaded its APKs). */
     private fun isPublished(url: String): Boolean = try {
@@ -262,8 +266,9 @@ class AppUpdateManager(private val context: Context) {
     }
 
     /**
-     * The chroot build (Intelli-v<version>-chroot.apk) for an install of the normal build, which has no Ubuntu chroot:
-     * try the newest compatible release first, then this app's own version. Both use the same package and key.
+     * The chroot build (Antitox-Code-v<version>-chroot.apk, or legacy Intelli-v<version>-chroot.apk) for an install of
+     * the normal build, which has no Ubuntu chroot: try the newest compatible release first, then this app's own
+     * version. Both use the same package and key.
      */
     suspend fun findChrootBuild(versionJsonUrl: String = DEFAULT_VERSION_URL): Result<String> = withContext(Dispatchers.IO) {
         try {
@@ -281,7 +286,7 @@ class AppUpdateManager(private val context: Context) {
                 if (latest != null && latest.code >= BuildConfig.VERSION_CODE && latest.name.isNotBlank()) add(latest.name)
                 add(BuildConfig.VERSION_NAME)
             }.distinct()
-            val url = versions.map { apkUrl(it, "-chroot") }.firstOrNull { isPublished(it) }
+            val url = versions.flatMap { apkUrls(it, "-chroot") }.firstOrNull { isPublished(it) }
             if (url != null) Result.success(url)
             else Result.failure(Exception("The chroot build of Antitox Code ${versions.first()} is not on GitHub yet. Try again later, or open the releases page."))
         } catch (e: Exception) {

@@ -166,12 +166,26 @@ jobs:
               }
 
 
+          def select_release_apks(assets: list[dict]) -> list[dict]:
+              apks = [a for a in assets if (a.get("name") or "").endswith(".apk")]
+              preferred = [a for a in apks if (a.get("name") or "").startswith("Antitox-Code-")]
+              chosen = preferred or apks
+              def sort_key(a: dict) -> tuple[int, str]:
+                  n = a.get("name") or ""
+                  if n.endswith("-chroot.apk"):
+                      return (1, n)
+                  if n.endswith("-x86_64.apk"):
+                      return (2, n)
+                  return (0, n)
+              return sorted(chosen, key=sort_key)
+
+
           def build_release_embed(rel: dict) -> dict:
               tag = rel.get("tag_name") or rel.get("name") or "New Release"
               is_pre = bool(rel.get("prerelease"))
               rel_url = rel.get("html_url") or f"{repo_url}/releases"
               body = (rel.get("body") or "").strip()
-              assets = [a for a in (rel.get("assets") or []) if (a.get("name") or "").endswith(".apk")]
+              assets = select_release_apks(rel.get("assets") or [])
               published_at = rel.get("published_at") or datetime.now(timezone.utc).isoformat()
 
               badge = "🧪 Beta Pre-release" if is_pre else "🎉 Stable Release"
@@ -289,8 +303,8 @@ jobs:
               rel_url = safe_https_url(rel.get("html_url") or "") or f"{repo_url}/releases"
               body = (rel.get("body") or "").strip() or "Published on GitHub."
               assets = [
-                  a for a in (rel.get("assets") or [])
-                  if (a.get("name") or "").endswith(".apk") and safe_https_url(a.get("browser_download_url") or "")
+                  a for a in select_release_apks(rel.get("assets") or [])
+                  if safe_https_url(a.get("browser_download_url") or "")
               ]
               published_at = (rel.get("published_at") or "").replace("T", " ").removesuffix("Z")
 

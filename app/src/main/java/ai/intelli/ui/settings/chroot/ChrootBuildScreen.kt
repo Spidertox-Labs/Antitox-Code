@@ -68,7 +68,7 @@ private const val RELEASES_PAGE = "https://github.com/Spidertox-Labs/Antitox-Cod
 
 /**
  * The normal build has no Linux bridge, which the Ubuntu chroot runs: instead of the chroot setup, this page downloads
- * the chroot build (Intelli-v<version>-chroot.apk) and opens Android's installer for it. Same app and signing key, so
+ * the chroot build (Antitox-Code-v<version>-chroot.apk, or legacy Intelli-v<version>-chroot.apk) and opens Android's installer for it. Same app and signing key, so
  * it installs over this one and keeps everything; its updates are chroot builds too.
  */
 @Composable
