@@ -416,7 +416,7 @@ fun AppUpdateDialog(
                                 } else if (downloadState !is DownloadState.Downloading) {
                                     coroutineScope.launch {
                                         downloadState = DownloadState.Downloading(0f, 0L, 0L)
-                                        val result = updateManager.downloadApk(updateInfo.apk) { progress, down, total ->
+                                        val result = updateManager.downloadApk(updateInfo.downloadUrl) { progress, down, total ->
                                             downloadState = DownloadState.Downloading(progress, down, total)
                                         }
                                         result.onSuccess { apkFile ->

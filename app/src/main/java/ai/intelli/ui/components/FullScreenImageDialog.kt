@@ -76,7 +76,7 @@ fun FullScreenImageDialog(
                         ImageDownloadHelper.downloadImage(
                             context = context,
                             imageSource = finalUri,
-                            suggestedName = title,
+                            title = title,
                             coroutineScope = coroutineScope,
                             snackbarHostState = dialogSnackbarHostState
                         )

@@ -2414,10 +2414,6 @@ class AgyChatBackend(
             return reject()
         }
 
-        val conv = _currentConversation.value ?: run {
-            delivery?.rejected()
-            return false
-        }
         val currentAtts = delivery?.message?.attachments ?: _attachments.value
         val finalPrompt = content.trim().ifBlank {
             if (currentAtts.any { it.isAudio }) "Voice note" else if (currentAtts.any { it.isImage }) "Image" else "Attachment"
