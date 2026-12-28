@@ -17,14 +17,14 @@ import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 /*
- * The Pet Store: pets published in GitHub repositories (spidertox/Intelli-pets built in, plus any the user adds by
- * link). Each repository has an index.json (tools/build.py in Intelli-pets writes it) listing every pet with its store
+ * The Pet Store: pets published in GitHub repositories (spidertox/AntiTox-Code-pets built in, plus any the user adds by
+ * link). Each repository has an index.json (tools/build.py in AntiTox-Code-pets writes it) listing every pet with its store
  * picture and its zip; downloads are pinned to the commit that holds them and checked against their SHA-256, then go
  * through the normal pack import. A pet shows Update when the store's zip differs from the one installed from it.
  * Lists are fetched only when the store opens (or Refresh), and kept for offline viewing.
  */
 object PetStore {
-    const val DEFAULT_REPO = "spidertox/Intelli-pets"
+    const val DEFAULT_REPO = "spidertox/AntiTox-Code-pets"
     private const val INDEX_FORMAT = "intelli-pet-index"
     private const val MAX_INDEX = 4L * 1024 * 1024
     private val COMMIT = Regex("^[0-9a-f]{40}$")
@@ -232,7 +232,7 @@ object PetStore {
         val commit = p.optString("commit").lowercase().takeIf { COMMIT.matches(it) }.orEmpty()
         val preview = p.optString("preview")
         val previewCommit = p.optString("preview_commit").lowercase().takeIf { COMMIT.matches(it) }.orEmpty()
-        // A community pet (Intelli-pets community/<id>.json): its files are in its maker's repository, always read at
+        // A community pet (AntiTox-Code-pets community/<id>.json): its files are in its maker's repository, always read at
         // the reviewed commit (never a branch), and the zip is still checked against sha256 before it is imported.
         val upstream = p.optString("repo").takeIf { it.isNotEmpty() }
         if (upstream != null && (!REPO.matches(upstream) || commit.isEmpty() || !COMMUNITY_PATH.matches(zip))) return null
