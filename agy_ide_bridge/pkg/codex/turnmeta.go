@@ -62,12 +62,6 @@ func readTurnMeta(path string) (map[string]*TurnMeta, error) {
 	if err != nil {
 		return nil, err
 	}
-	if last != nil && lastTurn != "" {
-		if root := roots[lastTurn]; root != "" {
-			lastTurn = root
-		}
-		get(lastTurn).Last = last
-	}
 	metaCacheMu.Lock()
 	if c := metaCache[path]; c != nil && c.size == fi.Size() && c.mod.Equal(fi.ModTime()) {
 		metaCacheMu.Unlock()
