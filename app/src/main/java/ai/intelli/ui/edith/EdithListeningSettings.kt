@@ -14,28 +14,23 @@ import ai.intelli.ui.settings.home.DirectoryLinks
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import ai.intelli.ui.settings.search.searchDependency
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.ui.Alignment
 import kotlin.math.roundToInt
 
 @Composable
 internal fun PausePreview() {
     val auto by P.autoSend.state.collectAsState()
+    val answers by P.answerSend.state.collectAsState()
     val silence by P.silenceMs.state.collectAsState()
     val mode by P.sendMode.state.collectAsState()
-    SettingsPreview {
-        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.secondaryContainer) {
-            Text(L.settings.assistants.speech, Modifier.padding(12.dp))
-        }
-        if (auto) {
-            val duration = L.queue.seconds("%.1f".format(silence / 1000f))
-            Text(if (mode == "pause") L.settings.assistants.fixedExample(duration) else L.settings.assistants.smartExample(duration))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LinearProgressIndicator(progress = { silence.coerceIn(600, 4000) / 4000f }, modifier = Modifier.weight(1f))
-                Icon(Icons.AutoMirrored.Outlined.Send, null)
-            }
-        } else Text(L.edith.settings.manualSend)
+    val ms = silence.coerceIn(600, 4000)
+    val duration = L.queue.seconds("%.1f".format(ms / 1000f))
+    val pause = if (mode == "pause") L.settings.assistants.fixedExample(duration) else L.settings.assistants.smartExample(duration)
+    val hint = when {
+        auto -> pause
+        answers == "auto" -> "${L.edith.settings.manualSend} · ${L.edith.settings.answersToEdithQuestions} · $pause"
+        else -> L.edith.settings.manualSend
     }
+    ScreenPreview(hint, pauseFraction = if (auto || answers == "auto") ms / 4000f else null)
 }
 
 @Composable
@@ -47,15 +42,16 @@ internal fun WhenToSend() {
     }
     SettingsCardRow {
         SearchableSetting(SettingsSection.EDITH_SEND, L.edith.settings.sendAutomaticallyWhenIPause, hint = L.edith.settings.offNothingIsSentWhileYou, keywords = "auto send silence", edith = "edith_auto_send") {
-            SettingsSwitch(L.edith.settings.sendAutomaticallyWhenIPause, P.autoSend.state.collectAsState().value, P.autoSend::set, hint = L.edith.settings.offNothingIsSentWhileYou)
+            SettingsSwitch(L.edith.settings.sendAutomaticallyWhenIPause, auto, P.autoSend::set, hint = L.edith.settings.offNothingIsSentWhileYou)
         }
         if (auto) {
+            val fixed = P.sendMode.state.collectAsState().value == "pause"
             SettingsRule()
             SearchableSetting(SettingsSection.EDITH_SEND, L.settings.assistants.pauseType, edith = "edith_auto_send_style") {
-                SettingsChoice(L.settings.assistants.pauseType, if (P.sendMode.state.collectAsState().value == "pause") "pause" else "smart",
+                SettingsChoice(L.settings.assistants.pauseType, if (fixed) "pause" else "smart",
                     listOf("smart" to L.edith.settings.smartPause, "pause" to L.edith.settings.fixedPause), P.sendMode::set)
             }
-            EdithHint(if (P.sendMode.state.collectAsState().value == "pause") L.edith.settings.sentAfterAFixedPauseA else L.edith.settings.edithWaitsLongerWhenYouSound)
+            EdithHint(if (fixed) L.edith.settings.sentAfterAFixedPauseA else L.edith.settings.edithWaitsLongerWhenYouSound)
         }
         SettingsRule()
         SearchableSetting(SettingsSection.EDITH_SEND, L.edith.settings.pauseBeforeSending, keywords = "silence delay seconds", edith = "edith_pause_seconds") {
@@ -65,11 +61,12 @@ internal fun WhenToSend() {
             }
         }
         SettingsRule()
+        val answers by P.answerSend.state.collectAsState()
         SearchableSetting(SettingsSection.EDITH_SEND, L.edith.settings.answersToEdithQuestions, keywords = "reply send pause", edith = "edith_answer_send") {
-            SettingsChoice(L.edith.settings.answersToEdithQuestions, P.answerSend.state.collectAsState().value,
+            SettingsChoice(L.edith.settings.answersToEdithQuestions, answers,
                 listOf("same" to L.edith.settings.likeEverythingElse, "auto" to L.edith.settings.sendOnPause), P.answerSend::set)
         }
-        EdithHint(if (P.answerSend.state.collectAsState().value == "auto") L.edith.settings.whenEdithJustAskedYouSomething else L.edith.settings.answersAreSentExactlyLikeEverything)
+        EdithHint(if (answers == "auto") L.edith.settings.whenEdithJustAskedYouSomething else L.edith.settings.answersAreSentExactlyLikeEverything)
     }
     SendPhrases()
 }
@@ -81,7 +78,7 @@ internal fun FollowUp() {
         L.edith.settings.afterEdithSpeaksListenForYour) { it == "edith.settings.waitForAReply" }
     SettingsCardRow {
         SearchableSetting(SettingsSection.EDITH_FOLLOW_UP, L.edith.settings.afterEdithSpeaksListenForYour, keywords = "follow up microphone reply", edith = "edith_listen_after") {
-            SettingsChoice(L.edith.settings.afterEdithSpeaksListenForYour, P.listenAfter.state.collectAsState().value,
+            SettingsChoice(L.edith.settings.afterEdithSpeaksListenForYour, listenAfter,
                 listOf("auto" to L.edith.settings.whenItExpectsAnAnswer, "always" to L.common.always, "never" to L.common.never), P.listenAfter::set)
         }
         EdithHint(when (listenAfter) {
@@ -107,11 +104,12 @@ internal fun FollowUp() {
         }
     }
     SettingsCardRow {
+        val sideTalk by P.sideTalk.state.collectAsState()
         SearchableSetting(SettingsSection.EDITH_FOLLOW_UP, L.edith.settings.talkingToOtherPeopleNearby, keywords = "side talk ignore conversation", edith = "edith_side_talk") {
-            SettingsChoice(L.edith.settings.talkingToOtherPeopleNearby, P.sideTalk.state.collectAsState().value,
+            SettingsChoice(L.edith.settings.talkingToOtherPeopleNearby, sideTalk,
                 listOf("off" to L.common.off, "smart" to L.edith.settings.smart, "strict" to L.edith.settings.strict), P.sideTalk::set)
         }
-        EdithHint(when (P.sideTalk.state.collectAsState().value) {
+        EdithHint(when (sideTalk) {
             "off" -> L.edith.settings.everythingHeardIsForEdith
             "strict" -> L.edith.settings.duringFollowUpListeningEdithOnly
             else -> L.edith.settings.duringFollowUpListeningEdithIgnores
@@ -126,11 +124,12 @@ internal fun FollowUp() {
 @Composable
 internal fun Interruptions(open: (SettingsSection) -> Unit) {
     SettingsCardRow {
+        val busy by P.busyBehavior.state.collectAsState()
         SearchableSetting(SettingsSection.EDITH_INTERRUPTIONS, L.edith.settings.speakingWhileEdithIsStillWorking, keywords = "interrupt queue busy", edith = "edith_busy_behavior") {
-            SettingsChoice(L.edith.settings.speakingWhileEdithIsStillWorking, P.busyBehavior.state.collectAsState().value,
+            SettingsChoice(L.edith.settings.speakingWhileEdithIsStillWorking, busy,
                 listOf("queue" to L.edith.settings.waitForIt, "interrupt" to L.edith.settings.alwaysInterrupt, "smart" to L.edith.settings.myInterruptPhrases), P.busyBehavior::set)
         }
-        if (P.busyBehavior.state.collectAsState().value == "smart") EdithHint(L.edith.settings.onlyAMessageThatStartsWith)
+        if (busy == "smart") EdithHint(L.edith.settings.onlyAMessageThatStartsWith)
     }
     DirectoryLinks(SettingsSection.EDITH_SHORTCUTS to Icons.Outlined.KeyboardVoice, open = open)
 }

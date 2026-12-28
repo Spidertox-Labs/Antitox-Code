@@ -96,7 +96,7 @@ import ai.intelli.i18n.L
  *
  * Dragging the orb shows a ✕ at the bottom: dropped there, the orb hides until the user talks to Edith in the app
  * again (the card still shows while Edith listens or speaks, e.g. from the tile). Talking goes through
- * [EdithLauncher.talkOutside]. Nothing floats while Intelli is on screen (its own orb is there) or during an
+ * [EdithLauncher.launch]. Nothing floats while Antitox Code is on screen (its own orb is there) or during an
  * Antigravity voice call.
  */
 object EdithFloating : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDispatcherOwner {
@@ -191,13 +191,7 @@ object EdithFloating : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDis
 
     /** A tap on the floating orb (or Reply / Talk): talk to Edith with the app in the background. */
     private fun talk() {
-        val a = app ?: return
-        if (!EdithController.hasMic()) {
-            EdithController.showProblem(L.edith.floating.edithNeedsTheMicrophoneAllowIt)
-            EdithLauncher.openApp(a)
-            return
-        }
-        EdithLauncher.talkOutside()
+        app?.let { EdithLauncher.launch(it) }
     }
 
     private fun openPanel() {

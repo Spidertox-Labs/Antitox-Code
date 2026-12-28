@@ -53,7 +53,7 @@ internal fun UpdateSettingsScreen(agentsFirst: Boolean = false) {
         result = null
         scope.launch {
             try {
-                AppUpdateManager(context).checkForUpdates(forceCheck = true).fold({ info ->
+                AppUpdateManager(context).checkForUpdates().fold({ info ->
                     error = false
                     updateInfo = info
                     result = if (info == null) L.settings.dialog.intelliIsUpToDateV(BuildConfig.VERSION_NAME)
@@ -78,7 +78,7 @@ internal fun UpdateSettingsScreen(agentsFirst: Boolean = false) {
             onDismissRequest = { betaConfirm = null },
             properties = DialogProperties(dismissOnClickOutside = false),
             title = { Text(if (permanent) t.alwaysBeta else t.getBetaUpdates) },
-            text = { Text(if (permanent) t.permanentBetaWarning else t.temporaryBetaWarning) },
+            text = { SettingsDialogText(if (permanent) t.permanentBetaWarning else t.temporaryBetaWarning) },
             confirmButton = {
                 Button(
                     onClick = {

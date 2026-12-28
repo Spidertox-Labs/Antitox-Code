@@ -4,6 +4,8 @@ import ai.intelli.data.edith.EdithPreferences as P
 import ai.intelli.i18n.L
 import ai.intelli.ui.settings.SettingsSection
 import ai.intelli.ui.settings.components.*
+import ai.intelli.ui.settings.chat.HistoryExcerpt
+import ai.intelli.ui.settings.chat.HistorySampleRow
 import ai.intelli.ui.settings.search.SearchableSetting
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -20,15 +22,16 @@ import androidx.compose.ui.platform.LocalContext
 
 @Composable
 internal fun Personality() {
+    val persona by P.persona.state.collectAsState()
     SettingsCardRow {
         SearchableSetting(SettingsSection.EDITH_PERSONALITY, L.edith.settings.edithSpeaksAs, hint = L.edith.settings.theGrammaticalGenderEdithUsesFor, keywords = "gender persona female male", edith = "edith_persona") {
-            SettingsChoice(L.edith.settings.edithSpeaksAs, P.persona.state.collectAsState().value,
+            SettingsChoice(L.edith.settings.edithSpeaksAs, persona,
                 listOf("" to L.edith.settings.notSet, "female" to L.edith.settings.female, "male" to L.edith.settings.male, "neutral" to L.edith.settings.neutral), P.persona::set)
         }
         EdithHint(L.edith.settings.theGrammaticalGenderEdithUsesFor)
     }
-    SettingsPreview {
-        Text(when (P.persona.state.collectAsState().value) {
+    if (persona.isNotBlank()) SettingsPreview {
+        Text(when (persona) {
             "female" -> L.settings.assistants.femaleExample
             "male" -> L.settings.assistants.maleExample
             else -> L.settings.assistants.neutralExample
@@ -48,22 +51,33 @@ internal fun Personality() {
 
 @Composable
 internal fun Visibility() {
+    val visibility by P.edithInAll.state.collectAsState()
+    val enabled by P.enabled.state.collectAsState()
     SettingsCardRow {
         SearchableSetting(SettingsSection.EDITH_VISIBILITY, L.edith.settings.edithChatsInTheChatList, keywords = "show hide all chats") {
-            SettingsChoice(L.edith.settings.edithChatsInTheChatList, P.edithInAll.state.collectAsState().value,
+            SettingsChoice(L.edith.settings.edithChatsInTheChatList, visibility,
                 listOf("none" to L.edith.settings.onlyUnderEdith, "text" to L.edith.settings.myEdithChatsInAllToo, "all" to L.edith.settings.allEdithChatsInAllToo), P.edithInAll::set)
         }
+        if (!enabled) EdithHint(L.settings.assistants.edithFilterOff)
     }
-    val visibility by P.edithInAll.state.collectAsState()
-    SettingsPreview {
-        Text(L.settings.assistants.edithTab, style = MaterialTheme.typography.labelLarge)
-        Text(L.settings.assistants.typedChat)
-        Text(L.settings.assistants.voiceChat)
-        HorizontalDivider()
-        Text(L.settings.assistants.allTab, style = MaterialTheme.typography.labelLarge)
-        Text(L.settings.assistants.workChat)
-        if (visibility in listOf("text", "all")) Text(L.settings.assistants.typedChat)
-        if (visibility == "all") Text(L.settings.assistants.voiceChat)
+    val sample = L.settings.assistants
+    val includeTyped = !enabled || visibility == "text" || visibility == "all"
+    val includeVoice = !enabled || visibility == "all"
+    val description = buildList {
+        if (enabled) add(listOf(sample.edithTab, sample.typedChat, sample.voiceChat).joinToString(", "))
+        add(listOfNotNull(sample.allTab, sample.workChat, sample.typedChat.takeIf { includeTyped },
+            sample.voiceChat.takeIf { includeVoice }).joinToString(", "))
+    }.joinToString(". ")
+    SettingsPreview(description) {
+        HistoryExcerpt(L.drawer.chatHistoryDrawer.allChats) {
+            HistorySampleRow(sample.workChat, minutes = 2)
+            if (includeTyped) HistorySampleRow(sample.typedChat, minutes = 5, edith = enabled)
+            if (includeVoice) HistorySampleRow(sample.voiceChat, minutes = 12, edith = enabled)
+        }
+        if (enabled) HistoryExcerpt(L.common.edith) {
+            HistorySampleRow(sample.typedChat, minutes = 5, edith = true)
+            HistorySampleRow(sample.voiceChat, minutes = 12, edith = true)
+        }
     }
 }
 

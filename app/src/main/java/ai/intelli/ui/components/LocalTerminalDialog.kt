@@ -1,6 +1,8 @@
 package ai.intelli.ui.components
 
 import ai.intelli.theme.terminalWallpaper
+import ai.intelli.ui.foundation.UiDropdownMenu
+import ai.intelli.ui.foundation.dropdownOutline
 import android.content.Context
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -1084,7 +1086,7 @@ fun LocalTerminalContent(
                     }
 
                     // Floating Sessions Dropdown Menu
-                    DropdownMenu(
+                    UiDropdownMenu(
                         expanded = isVisible && isTabsMenuExpanded,
                         onDismissRequest = { isTabsMenuExpanded = false },
                         properties = PopupProperties(
@@ -1092,7 +1094,8 @@ fun LocalTerminalContent(
                             dismissOnClickOutside = true,
                             dismissOnBackPress = true
                         ),
-                        modifier = Modifier.background(ai.intelli.theme.AppColors.editorPanel)
+                        containerColor = AppColors.editorPanel,
+                        border = dropdownOutline(AppColors.editorText)
                     ) {
                         sessions.forEach { sess ->
                             val isSelected = sess.id == activeSession.id

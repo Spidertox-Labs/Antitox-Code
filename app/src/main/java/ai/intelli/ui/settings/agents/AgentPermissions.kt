@@ -4,6 +4,7 @@ import ai.intelli.data.remote.AgyHubClient
 import ai.intelli.i18n.L
 import ai.intelli.ui.chat.ChatViewModel
 import ai.intelli.ui.settings.LocalSettingsReady
+import ai.intelli.ui.settings.LocalSettingsPresented
 import ai.intelli.ui.settings.SettingsSection
 import ai.intelli.ui.settings.components.*
 import ai.intelli.ui.settings.home.DirectoryLinks
@@ -40,6 +41,9 @@ internal fun AgentPermissions(vm: ChatViewModel, section: SettingsSection, open:
     val error by vm.globalSettingsError.collectAsState()
     if (LocalSettingsReady.current) LaunchedEffect(vm) {
         if (!vm.isGlobalSettingsLoading.value && !vm.isProjectsLoading.value) vm.loadSecurityAndProjectSettings()
+    }
+    if (section == SettingsSection.COMMANDS && LocalSettingsPresented.current) {
+        AgyTurboDialog(vm.securityManager) { open(SettingsSection.AGY_RULES) }
     }
     AgentColumn {
         AgentCard {
@@ -132,7 +136,7 @@ private fun ReviewPolicy(
         }
     }
     SearchableSetting(SettingsSection.COMMANDS, L.settings.dialog.securityPresets,
-        hint = L.settings.dialog.controlsTerminalCommandExecutionAndFile, keywords = "auto run turbo full machine permissions") {
+        hint = L.agyAccess.presetHint, keywords = "auto run turbo full machine permissions allow all mcp tools") {
         SettingsCardRow {
             SettingsGroupLabel(L.settings.dialog.securityPresets)
             options.forEach {

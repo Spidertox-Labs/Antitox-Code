@@ -2,10 +2,13 @@ package ai.intelli.ui.edith
 
 import ai.intelli.data.edith.EdithPreferences as P
 import ai.intelli.i18n.L
+import ai.intelli.ui.settings.LocalSettingsPresented
 import ai.intelli.ui.settings.SettingsSection
 import ai.intelli.ui.settings.components.*
 import ai.intelli.ui.settings.search.SearchableSetting
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -21,22 +24,26 @@ import androidx.compose.ui.semantics.Role
 
 @Composable
 internal fun TaskResults(open: (SettingsSection) -> Unit) {
+    val routing by P.eventRouting.state.collectAsState()
+    val approvals by P.taskApprovals.state.collectAsState()
     SettingsCardRow {
         SearchableSetting(SettingsSection.EDITH_RESULTS, L.edith.settings.whenATaskFinishesFailsOr, keywords = "task news announce routing", edith = "edith_event_routing") {
-            SettingsChoice(L.edith.settings.whenATaskFinishesFailsOr, P.eventRouting.state.collectAsState().value,
+            SettingsChoice(L.edith.settings.whenATaskFinishesFailsOr, routing,
                 listOf("model" to L.edith.settings.edithDecides, "speak" to L.edith.settings.justTellMe), P.eventRouting::set)
         }
-        EdithHint(if (P.eventRouting.state.collectAsState().value == "model") L.edith.settings.edithReadsTheResultTellsYou else L.edith.settings.edithJustAnnouncesItReleaseBuild)
+        EdithHint(if (routing == "model") L.edith.settings.edithReadsTheResultTellsYou else L.edith.settings.edithJustAnnouncesItReleaseBuild)
         SettingsRule()
         SearchableSetting(SettingsSection.EDITH_RESULTS, L.edith.settings.approvalsInsideTasks, keywords = "permission allow", edith = "edith_task_approvals") {
-            SettingsChoice(L.edith.settings.approvalsInsideTasks, P.taskApprovals.state.collectAsState().value,
+            SettingsChoice(L.edith.settings.approvalsInsideTasks, approvals,
                 listOf("policy" to L.edith.settings.useMyApprovalRules, "edith" to L.edith.settings.edithDecides), P.taskApprovals::set)
         }
-        EdithHint(if (P.taskApprovals.state.collectAsState().value == "edith") L.edith.settings.edithApprovesWhatClearlyServesThe else L.settings.assistants.approvalRules)
+        EdithHint(if (approvals == "edith") L.edith.settings.edithApprovesWhatClearlyServesThe else L.settings.assistants.approvalRules)
         SettingsRule()
         SearchableSetting(SettingsSection.EDITH_RESULTS, L.edith.settings.reportATaskWithNoProgress, keywords = "stall stuck minutes", edith = "edith_stall_minutes") {
-            SettingsChoice(L.edith.settings.reportATaskWithNoProgress, P.stallMinutes.state.collectAsState().value.toString(),
-                listOf("0" to L.common.never, "5" to L.vscreen.settingsCard.minutes(5), "10" to L.vscreen.settingsCard.minutes(10), "20" to L.vscreen.settingsCard.minutes(20), "45" to L.vscreen.settingsCard.minutes(45)), P.stallMinutes.value.toString()) { P.stallMinutes.set(it.toInt()) }
+            val minutes by P.stallMinutes.state.collectAsState()
+            SettingsChoice(L.edith.settings.reportATaskWithNoProgress, minutes,
+                listOf(0 to L.common.never) + listOf(5, 10, 20, 45).map { it to L.vscreen.settingsCard.minutes(it) },
+                L.vscreen.settingsCard.minutes(minutes), P.stallMinutes::set)
         }
     }
     DirectoryLinks(SettingsSection.EDITH_APPROVALS to Icons.Outlined.VerifiedUser, open = open)
@@ -50,7 +57,7 @@ internal fun Announcements() {
     }
     SettingsCardRow {
         SearchableSetting(SettingsSection.EDITH_ANNOUNCEMENTS, L.edith.settings.sayWhenAnyOtherChatFinishes, hint = L.edith.settings.chatTitleIsDonePleaseCheck, keywords = "announce done finished", edith = "edith_announce_done") {
-            SettingsSwitch(L.edith.settings.sayWhenAnyOtherChatFinishes, P.announceDone.state.collectAsState().value, P.announceDone::set, hint = L.edith.settings.chatTitleIsDonePleaseCheck)
+            SettingsSwitch(L.edith.settings.sayWhenAnyOtherChatFinishes, done, P.announceDone::set, hint = L.edith.settings.chatTitleIsDonePleaseCheck)
         }
         if (done) {
             SettingsRule()
@@ -71,6 +78,7 @@ internal fun Announcements() {
 
 @Composable
 internal fun CommandCenter() {
+    val guard by P.waitGuard.state.collectAsState()
     SettingsCardRow {
         SearchableSetting(SettingsSection.EDITH_COMMAND_CENTER, L.edith.settings.commandCenter, hint = L.edith.settings.openTheEdithTabInThe, keywords = "manager autopilot") {
             SettingsGroupLabel(L.edith.settings.commandCenter)
@@ -80,24 +88,28 @@ internal fun CommandCenter() {
         }
         SettingsRule()
         SearchableSetting(SettingsSection.EDITH_COMMAND_CENTER, L.edith.settings.whenEdithSleepsOrPollsWhile, keywords = "wait guard") {
-            SettingsChoice(L.edith.settings.whenEdithSleepsOrPollsWhile, P.waitGuard.state.collectAsState().value,
+            SettingsChoice(L.edith.settings.whenEdithSleepsOrPollsWhile, guard,
                 listOf("interrupt" to L.edith.settings.stopItHandItTheNews, "remind" to L.edith.settings.onlyRemindIt, "off" to L.edith.settings.leaveIt), P.waitGuard::set)
         }
-        EdithHint(when (P.waitGuard.state.collectAsState().value) {
+        EdithHint(when (guard) {
             "interrupt" -> L.edith.settings.aTurnThatWaitsSleepWait
             "remind" -> L.edith.settings.theNextMessageTellsItNot
             else -> L.edith.settings.noGuardNewsWaitsUntilEdith
         })
         SettingsRule()
         SearchableSetting(SettingsSection.EDITH_COMMAND_CENTER, L.edith.settings.collectNewsBeforeSendingIt, hint = L.edith.settings.whateverComesInMeanwhileAndEverything, keywords = "batch delay events") {
-            SettingsChoice(L.edith.settings.collectNewsBeforeSendingIt, P.eventBatchMs.state.collectAsState().value.toString(),
-                listOf("0" to L.edith.settings.atOnce, "2000" to L.queue.seconds(2), "5000" to L.queue.seconds(5), "15000" to L.queue.seconds(15)), P.eventBatchMs.value.toString()) { P.eventBatchMs.set(it.toInt()) }
+            val ms by P.eventBatchMs.state.collectAsState()
+            SettingsChoice(L.edith.settings.collectNewsBeforeSendingIt, ms,
+                listOf(0 to L.edith.settings.atOnce) + listOf(2, 5, 15).map { it * 1000 to L.queue.seconds(it) },
+                L.queue.seconds(ms / 1000f), P.eventBatchMs::set)
         }
         EdithHint(L.edith.settings.whateverComesInMeanwhileAndEverything)
         SettingsRule()
         SearchableSetting(SettingsSection.EDITH_COMMAND_CENTER, L.edith.settings.autopilotGivesUpAfter, hint = L.edith.settings.withAutopilotOnEdithIsNudged, keywords = "nudges retries") {
-            SettingsChoice(L.edith.settings.autopilotGivesUpAfter, P.autopilotMaxNudges.state.collectAsState().value.toString(),
-                listOf("2" to L.settings.targets.nudges(2), "4" to L.settings.targets.nudges(4), "8" to L.settings.targets.nudges(8), "15" to L.settings.targets.nudges(15)), P.autopilotMaxNudges.value.toString()) { P.autopilotMaxNudges.set(it.toInt()) }
+            val nudges by P.autopilotMaxNudges.state.collectAsState()
+            SettingsChoice(L.edith.settings.autopilotGivesUpAfter, nudges,
+                listOf(2, 4, 8, 15).map { it to L.settings.targets.nudges(it) },
+                L.settings.targets.nudges(nudges), P.autopilotMaxNudges::set)
         }
         EdithHint(L.edith.settings.withAutopilotOnEdithIsNudged)
     }
@@ -132,11 +144,11 @@ internal fun Approvals() {
             }
         }
     }
-    if (confirmAll) {
+    if (confirmAll && LocalSettingsPresented.current) {
         AlertDialog(
             onDismissRequest = { confirmAll = false },
             title = { Text(L.edith.settings.approveEverythingAutomatically) },
-            text = { Text(L.edith.settings.agentsWillRunCommandsEditFiles) },
+            text = { Text(L.edith.settings.agentsWillRunCommandsEditFiles, Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = { TextButton(onClick = { P.permissionPolicy.set("auto_all"); confirmAll = false }) { Text(L.edith.settings.yesApproveEverything) } },
             dismissButton = { TextButton(onClick = { confirmAll = false }) { Text(L.common.cancel) } }
         )

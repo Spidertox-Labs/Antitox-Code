@@ -49,6 +49,7 @@ internal fun AntigravityMcp(
     errorMessage: String? = null,
     statusMessage: String? = null,
     onClearStatus: () -> Unit = {},
+    onLoad: () -> Unit,
     onRefreshAll: () -> Unit,
     onRefreshServer: (String) -> Unit,
     onToggleServer: (String, Boolean) -> Unit,
@@ -67,8 +68,12 @@ internal fun AntigravityMcp(
     var serverToDelete by remember { mutableStateOf<String?>(null) }
     val serverList = remember { BringIntoViewRequester() }
     val deviceId = currentMcpDeviceId()
-    if (LocalSettingsReady.current) LaunchedEffect(Unit) {
-        if (mcpServers.isEmpty() && !isLoading && !isRefreshing) onRefreshAll()
+    val hub = ai.intelli.data.preferences.AuthPreferences.currentHubUrl
+    var requested by remember(hub, deviceId) { mutableStateOf(false) }
+    if (LocalSettingsReady.current) LaunchedEffect(hub, deviceId) {
+        // Looking at Settings should never reconnect servers or open an OAuth browser.
+        if (!requested && !isLoading && !isRefreshing) onLoad()
+        requested = true
     }
     AgentColumn {
         AgentCard {
@@ -303,7 +308,7 @@ private fun AntigravityServer(
     Column(Modifier.searchTarget(SettingsSection.MCP, server.name, "mcp:${server.name}")) {
         ConfiguredServer(
             server.name, local, server.isEnabled, "$status · ${L.settings.dialog.discoveredTools(server.tools.size)}",
-            color, address, server.error, changing = false, enabled = !loading,
+            color, address, server.error, changing = false, enabled = !loading && !refreshing,
             toggle = { toggle(server.name, it) },
             transport = spec?.let { if (local) L.settings.dialog.stdio else L.settings.dialog.sse },
             extraDetails = {
@@ -320,7 +325,7 @@ private fun AntigravityServer(
                 }
             }
         ) {
-            RefreshIconButton(testing, enabled = !refreshing && !loading) { refresh(server.name) }
+            RefreshIconButton(testing, enabled = server.isEnabled && !refreshing && !loading) { refresh(server.name) }
             TextButton(edit, enabled = !loading) { Text(L.common.edit) }
             IconButton(remove, enabled = !loading) {
                 Icon(Icons.Outlined.Delete, L.common.remove, tint = scheme.error)

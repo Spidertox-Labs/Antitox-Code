@@ -19,6 +19,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 enum class EdithSettingsPage {
@@ -44,10 +45,10 @@ internal fun EdithSettingsScreen(section: SettingsSection, statuses: List<AgentS
             EdithSettingsPage.PERSONALITY -> Personality()
             EdithSettingsPage.WAKE -> WakeEdith(open)
             EdithSettingsPage.LISTEN -> {
-                PausePreview()
                 DirectoryLinks(EDITH_SEND to icons.Schedule, EDITH_FOLLOW_UP to icons.QuestionAnswer,
                     EDITH_INTERRUPTIONS to icons.PauseCircle, EDITH_RECOGNITION to icons.Hearing,
                     EDITH_SHORTCUTS to icons.KeyboardVoice, open = open)
+                PausePreview()
             }
             EdithSettingsPage.SEND -> WhenToSend()
             EdithSettingsPage.FOLLOW_UP -> FollowUp()
@@ -65,9 +66,9 @@ internal fun EdithSettingsScreen(section: SettingsSection, statuses: List<AgentS
             EdithSettingsPage.COMMAND_CENTER -> CommandCenter()
             EdithSettingsPage.APPROVALS -> Approvals()
             EdithSettingsPage.SCREEN -> {
-                ScreenPreview()
                 DirectoryLinks(EDITH_CONVERSATION to icons.ChatBubbleOutline, EDITH_OUTSIDE to icons.Layers,
                     EDITH_AVATAR to icons.Face, open = open)
+                ScreenPreview()
             }
             EdithSettingsPage.CONVERSATION -> ConversationDisplay()
             EdithSettingsPage.OUTSIDE -> OutsideApp()
@@ -90,9 +91,10 @@ private fun Overview(checks: Map<AgentKind, Boolean>, open: (SettingsSection) ->
         it == "edith.settings.floatingButtonVoice"
     }
     SettingsCardRow {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             IdleOrb(40.dp, 0, false)
-            Column {
+            Column(Modifier.weight(1f)) {
                 Text(when {
                     !enabled -> L.common.off
                     voice -> L.settings.assistants.voiceAndChat

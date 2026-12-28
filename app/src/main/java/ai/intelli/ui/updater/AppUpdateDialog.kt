@@ -237,7 +237,7 @@ fun AppUpdateDialog(
                         }
                         .padding(10.dp)
                 ) {
-                    // One numbered row per version.json changelog entry
+                    // One numbered row per published changelog entry
                     val changelogItems = updateInfo.changelog.ifEmpty { listOf(L.updater.appUpdate.performanceOptimizations, L.updater.appUpdate.stabilityAndUiImprovements) }
                     Column(
                         modifier = Modifier
@@ -416,7 +416,7 @@ fun AppUpdateDialog(
                                 } else if (downloadState !is DownloadState.Downloading) {
                                     coroutineScope.launch {
                                         downloadState = DownloadState.Downloading(0f, 0L, 0L)
-                                        val result = updateManager.downloadApk(updateInfo.downloadUrl) { progress, down, total ->
+                                        val result = updateManager.downloadApk(updateInfo.apk) { progress, down, total ->
                                             downloadState = DownloadState.Downloading(progress, down, total)
                                         }
                                         result.onSuccess { apkFile ->

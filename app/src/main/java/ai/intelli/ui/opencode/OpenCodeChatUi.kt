@@ -1,6 +1,9 @@
 package ai.intelli.ui.opencode
 
 import ai.intelli.ui.components.AgentControlMenu
+import ai.intelli.ui.components.UsageActions
+import ai.intelli.ui.components.hasChatMessages
+import ai.intelli.ui.components.rememberUsageControls
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,8 +30,6 @@ import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material.icons.outlined.VerifiedUser
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -148,6 +149,8 @@ fun OpenCodeControlsStrip(backend: OpenCodeChatBackend) {
     val thinkingOff = variant == "none"
     val name = (agents.firstOrNull { it.id == agent }?.name ?: agent).replaceFirstChar { it.uppercase() }
     val auto = mode == OpenCodePreferences.MODE_AUTO
+    val usage by backend.contextUsage.collectAsState()
+    val controls = rememberUsageControls(usage, hasChatMessages(backend.messages))
     AgentControlMenu(
         AgentKind.OPENCODE,
         indicator = when {
@@ -192,6 +195,7 @@ fun OpenCodeControlsStrip(backend: OpenCodeChatBackend) {
                 ).show()
             }
         }
+        UsageActions(controls)
         Action(L.common.browser, Icons.Outlined.Language) { browserDialog = true }
     }
     if (browserDialog) OpenCodeBrowserDialog(backend) { browserDialog = false }

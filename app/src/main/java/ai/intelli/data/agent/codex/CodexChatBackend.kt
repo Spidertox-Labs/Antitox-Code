@@ -1,5 +1,7 @@
 package ai.intelli.data.agent.codex
 
+import ai.intelli.domain.model.RequestUsage
+
 import ai.intelli.data.agent.queue.QueueDelivery
 import ai.intelli.data.agent.queue.QueueDeliveryResult
 import ai.intelli.data.agent.queue.PendingMessage
@@ -251,6 +253,14 @@ class CodexChatBackend(
     val isRefreshingModels: StateFlow<Boolean> = _isRefreshingModels.asStateFlow()
     private val _selectedModelId = MutableStateFlow(prefs.model.value)
     val selectedModelId: StateFlow<String> = _selectedModelId.asStateFlow()
+    private val lastRequest = MutableStateFlow<Pair<String, RequestUsage>?>(null)
+    val contextUsage = combine(lastRequest, currentConversation, selectedModelId, availableModels) { request, chat, selected, models ->
+        val reading = request?.takeIf { chat?.agent == kind && chat.id == it.first }?.second
+        val model = selected.ifBlank { reading?.model.orEmpty() }
+        val current = reading?.takeIf { it.model.isNullOrBlank() || it.model == model } ?: RequestUsage()
+        val window = current.window.takeIf { it > 0 } ?: models.firstOrNull { it.id == model }?.contextLimit?.toLong() ?: 0
+        current.copy(model = model, window = window)
+    }.stateIn(backendScope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), RequestUsage())
     private val _efforts = MutableStateFlow<List<String>>(emptyList())
     /** Reasoning efforts the selected model supports. */
     val efforts: StateFlow<List<String>> = _efforts.asStateFlow()
@@ -423,6 +433,9 @@ class CodexChatBackend(
     private val localConversations = LinkedHashMap<String, Conversation>()
     private val pendingAll = LinkedHashMap<String, CodexPending>()
     private var lastServerList: List<Conversation> = emptyList()
+    private val subagents = CodexSubagents()
+    private var descendantsJob: Job? = null
+    private var lastDescendantsRead: Pair<String, Long>? = null
     private val eventsCursor = BridgeEventCursor()
     private var turnStartedAt = 0L
     private var loopJob: Job? = null
@@ -488,12 +501,22 @@ class CodexChatBackend(
         eventsJob?.cancel(); eventsJob = null
         detach()
         _conversations.value = emptyList()
-        backendScope.launch(worker) { localConversations.clear() }
+        refreshJob?.cancel()
+        backendScope.launch(worker) {
+            localConversations.clear()
+            lastServerList = emptyList()
+            subagents.clear()
+            lastDescendantsRead = null
+            running.clear()
+            synchronized(created) { created.clear() }
+        }
     }
 
     /** Leaves the chat on screen (another agent's chat opens). */
     fun detach() {
+        descendantsJob?.cancel()
         wantedId = null
+        lastRequest.value = null
         _isStreaming.value = false
         _isLoadingConversation.value = false
         activeTurn.value = null
@@ -717,7 +740,8 @@ class CodexChatBackend(
                                 description = m.str("description").orEmpty(),
                                 isDefault = m.str("isDefault") == "true",
                                 key = id,
-                                baseName = "OpenAI"
+                                baseName = "OpenAI",
+                                contextLimit = (m.long("modelContextWindow") ?: m.long("contextWindow") ?: 0L).toInt()
                             )
                         }
                         officialModels = list
@@ -750,7 +774,8 @@ class CodexChatBackend(
                     description = listOfNotNull(p.name, m.sizeLabel(p)).joinToString(" · "),
                     key = ref,
                     baseName = p.name,
-                    supportsImages = m.images
+                    supportsImages = m.images,
+                    contextLimit = (m.context_length.takeIf { it > 0 } ?: p.default_context).toInt()
                 )
             }
         }
@@ -882,65 +907,116 @@ class CodexChatBackend(
 
     suspend fun refreshThreads() {
         val base = listOf("cli", "vscode", "exec", "appServer")
-        // subAgentThreadSpawn: agents a chat spawned, nested under it in the sidebar (review / compact threads stay out).
-        // A Codex that does not know that kind yet gets the old list.
-        var sources = buildJsonArray { (base + "subAgentThreadSpawn").forEach { add(JsonPrimitive(it)) } }
-        fun listCall(src: kotlinx.serialization.json.JsonArray) = buildJsonObject {
-            put("limit", 100); put("sortKey", "updated_at"); put("sourceKinds", src)
+        val variants = listOf(
+            base + listOf("subAgentThreadSpawn", "subAgent"), base + "subAgent",
+            base + "subAgentThreadSpawn", base
+        )
+        var sourceIndex = 0
+        suspend fun page(archived: Boolean) = client.rpc("thread/list", buildJsonObject {
+            put("limit", if (archived) 50 else 100)
+            put("sortKey", "updated_at")
+            if (archived) put("archived", true)
+            put("sourceKinds", JsonArray(variants[sourceIndex].map { JsonPrimitive(it) }))
+        })
+        // Older servers can accept only one of the specialized and umbrella filters.
+        var result = page(false)
+        while (result.isFailure && sourceIndex < variants.lastIndex) {
+            val error = result.exceptionOrNull() as? CodexRpcException ?: return
+            if (error.unavailable || (error.code != -32602 && error.message?.contains("subAgent", true) != true)) return
+            sourceIndex++
+            result = page(false)
         }
-        val res = client.rpc("thread/list", listCall(sources)).getOrNull() ?: run {
-            sources = buildJsonArray { base.forEach { add(JsonPrimitive(it)) } }
-            client.rpc("thread/list", listCall(sources)).getOrElse { return }
-        }
-        val archived = client.rpc("thread/list", buildJsonObject {
-            put("limit", 50); put("sortKey", "updated_at"); put("archived", true); put("sourceKinds", sources)
-        }).getOrNull()
-        val list = res.obj().a("data").orEmpty().mapNotNull { conversationOf(it.obj(), false) } +
-            archived.obj().a("data").orEmpty().mapNotNull { conversationOf(it.obj(), true) }
-        val active = res.obj().a("data").orEmpty().mapNotNull { it.obj() }.filter { it.o("status").str("type") == "active" }.mapNotNull { it.str("id") }
-        backendScope.launch(worker) {
+        val recent = result.getOrNull()?.obj()?.a("data") ?: return
+        val archived = page(true).getOrNull()?.obj()?.a("data")
+        withContext(worker) {
+            val list = recent.mapNotNull { it.obj()?.let { t -> codexConversation(t, false) } } +
+                (archived?.mapNotNull { it.obj()?.let { t -> codexConversation(t, true) } }
+                    ?: lastServerList.filter { it.archived })
             synchronized(created) { list.forEach { created.add(it.id) } }
-            running.removeAll { it !in active && list.any { c -> c.id == it } }
-            running.addAll(active)
-            localConversations.keys.removeAll(list.map { it.id }.toSet())
-            publishConversations(list)
+            for (chat in list) {
+                subagents.remember(chat)
+                if (chat.isRunning && !chat.archived) running.add(chat.id) else running.remove(chat.id)
+                localConversations.remove(chat.id)
+            }
+            lastServerList = list
+            publishConversations()
         }
     }
 
-    private fun publishConversations(serverList: List<Conversation>? = null) {
-        if (serverList != null) lastServerList = serverList
-        // a new chat is local until Codex lists it: it is running too while its first reply runs
-        _conversations.value = (localConversations.values.map { c -> c.copy(isRunning = c.id in running) } + lastServerList.map { c -> c.copy(isRunning = c.id in running) })
-            .distinctBy { it.id }
+    private fun publishConversations() {
+        val rows = subagents.merge(localConversations.values + lastServerList, store.currentConversation.value)
+        _conversations.value = rows.map { c ->
+            val active = c.id in running
+            if (c.isRunning == active) c else c.copy(isRunning = active)
+        }
             .sortedByDescending { it.updatedAt }
     }
 
-    private fun conversationOf(t: JsonObject?, archived: Boolean): Conversation? {
-        val id = t.str("id") ?: return null
-        val cwd = t.str("cwd").orEmpty()
-        // the preview is the first message as sent: its hidden blocks (even cut off) never become the title
-        val title = t.str("name")?.let { PromptText.cleanTitle(it) }?.takeIf { it.isNotBlank() }
-            ?: t.str("preview")?.let { PromptText.cleanTitle(it) }?.lines()?.firstOrNull { it.isNotBlank() }?.trim()?.let { if (it.length > 60) it.take(60) + "…" else it }
-            ?: "New Chat"
-        // a spawned sub-agent: {"source": {"subAgent": {"thread_spawn": {parent_thread_id, depth, agent_nickname, agent_role}}}}
-        val spawn = t.o("source").o("subAgent").o("thread_spawn")
-        val parent = (t.str("parentThreadId") ?: spawn.str("parent_thread_id"))?.takeIf { it.isNotBlank() }
-        return Conversation(
-            id = id,
-            title = title,
-            modelId = t.str("model").orEmpty(),
-            sessionId = id,
-            createdAt = (t.long("createdAt") ?: 0L) * 1000,
-            updatedAt = (t.long("updatedAt") ?: t.long("createdAt") ?: 0L) * 1000,
-            isRunning = t.o("status").str("type") == "active",
-            workspaceUri = if (cwd.isBlank()) "" else "file://$cwd",
-            parentConversationId = parent,
-            subagentRole = if (parent == null) null else (t.str("agentNickname") ?: spawn.str("agent_nickname") ?: t.str("agentRole") ?: spawn.str("agent_role")),
-            subagentTypeName = if (parent == null) null else (t.str("agentRole") ?: spawn.str("agent_role")),
-            nestingDepth = (spawn.long("depth") ?: 0L).toInt(),
-            agent = AgentKind.CODEX,
-            archived = archived
-        )
+    private fun forgetThread(id: String) {
+        val removed = subagents.forget(id)
+        localConversations.keys.removeAll(removed)
+        lastServerList = lastServerList.filterNot { it.id in removed }
+        running.removeAll(removed)
+        synchronized(created) { created.removeAll(removed) }
+    }
+
+    /** A thread can be usable before the app-server has indexed it. All changes run on worker. */
+    private fun noteChild(chat: Conversation): Boolean {
+        if (chat.parentConversationId == null) return false
+        val changed = subagents.remember(chat)
+        if (!subagents.contains(chat.id)) return false
+        synchronized(created) { created.add(chat.id) }
+        val activity = if (chat.isRunning && !chat.archived) running.add(chat.id) else running.remove(chat.id)
+        return changed || activity
+    }
+
+    private fun noteSpawns(parent: String, item: JsonObject, at: Long, live: Boolean): Boolean {
+        var changed = false
+        for (spawn in codexSpawns(parent, item)) {
+            val added = subagents.discover(parent, spawn, at)
+            if (!subagents.contains(spawn.id)) continue
+            synchronized(created) { created.add(spawn.id) }
+            if (added) changed = true
+            if (live) when (spawn.active) {
+                true -> if (running.add(spawn.id)) changed = true
+                false -> if (running.remove(spawn.id)) changed = true
+                null -> Unit
+            }
+        }
+        return changed
+    }
+
+    /** A missed spawn notification should not leave the drawer stale until the next poll. */
+    internal fun onDrawerOpened() {
+        val chat = store.currentConversation.value?.takeIf { it.agent == kind } ?: return
+        backendScope.launch(worker) {
+            if (!isSelected(chat.id) || chat.id !in createdSnapshot()) return@launch
+            val last = lastDescendantsRead
+            if (last?.first == chat.id && System.nanoTime() - last.second < 15_000_000_000L) return@launch
+            refreshDescendants(chat.id, chat.archived)
+        }
+    }
+
+    /** Recover the opened thread's older descendants without fetching their transcripts.
+     * Servers that ignore the experimental filter may return unrelated threads. */
+    private fun refreshDescendants(id: String, archived: Boolean) {
+        descendantsJob?.cancel()
+        lastDescendantsRead = id to System.nanoTime()
+        descendantsJob = backendScope.launch(worker) {
+            val page = client.rpc("thread/list", buildJsonObject {
+                put("ancestorThreadId", id)
+                put("sourceKinds", buildJsonArray { add(JsonPrimitive("subAgentThreadSpawn")) })
+                put("limit", 100)
+                if (archived) put("archived", true)
+            }).getOrNull()?.obj()?.a("data") ?: return@launch
+            if (!isActive || !isSelected(id)) return@launch
+            val children = page.mapNotNull { it.obj()?.let { t -> codexConversation(t, archived) } }
+            var changed = false
+            for (child in CodexSubagents.descendants(id, children)) {
+                if (noteChild(child)) changed = true
+            }
+            if (changed) publishConversations()
+        }
     }
 
     // ------------------------------------------------------------------ AgentChatBackend
@@ -1007,6 +1083,7 @@ class CodexChatBackend(
         backendScope.launch(worker) {
             // another chat was opened meanwhile: this one's load is no longer wanted
             if (wantedId != id) return@launch
+            descendantsJob?.cancel()
             // a chat left in the middle of a reply comes back with what was streamed meanwhile
             switchTo(id)
             if (id.startsWith("codex-new-")) {
@@ -1107,8 +1184,22 @@ class CodexChatBackend(
         // each turn's model and token use: Codex's record on disk (history has neither)
         val meta = client.turnsMeta(id).getOrNull()
         if (attachedId != id || wantedId != id) return false
+        // The metadata RPC can outlast the gap between pressing Send and turn/started.
+        if (!active && transcript.isTurnActive && turnStartedAt > reloadStartedAt) return false
         _conversationError.value = null
         transcript.model = read.str("model")
+        // Older servers omit children from thread/list. Recover the relationship
+        // from the already paged items without interpreting a wait as a spawn.
+        val archived = _conversations.value.firstOrNull { it.id == id }?.archived == true
+        read?.let { codexConversation(it, archived) }?.let(subagents::remember)
+        for (turn in turns) {
+            val at = (turn.long("startedAt") ?: 0L) * 1000
+            for (entry in turn.a("items").orEmpty()) {
+                val item = entry.obj() ?: continue
+                noteSpawns(id, item, item.long("startedAtMs") ?: at, live = false)
+            }
+        }
+        if (restoreChoices) refreshDescendants(id, archived)
         if (merge) transcript.mergeHistory(turns.asReversed(), active) else {
             transcript.loadHistory(turns.asReversed(), active)
             // the loop stopped at its page limit with pages left: older turns were not read
@@ -1176,11 +1267,13 @@ class CodexChatBackend(
         }
         if (planTask) setPlanMode(true)
         if (!planTask && atts.isEmpty() && runCommand(submitted, command)) {
+            store.sendingClientId?.let(store.onSendQueued)
             delivery?.accepted()
             return true
         }
         val st = _state.value
         if (st.isBlocking && !(st == CodexState.SIGNED_OUT && codexProviderOf(_selectedModelId.value).isNotEmpty())) {
+            store.sendingClientId?.let(store.onSendCancelled)
             delivery?.rejected()
             _toasts.tryEmit("Codex is not available: ${st.label}. Check Settings → Codex.")
             return false
@@ -1194,7 +1287,8 @@ class CodexChatBackend(
         val updated = submitted.copy(title = title, updatedAt = System.currentTimeMillis(), modelId = _selectedModelId.value)
         updateSelectedChat(submitted.id) { it.copy(title = updated.title, updatedAt = updated.updatedAt, modelId = updated.modelId) }
         _conversationError.value = null
-        val clientId = delivery?.message?.id?.let { "agm_$it" } ?: ("agm_" + UUID.randomUUID())
+        val start = store.sending
+        val clientId = start?.id ?: delivery?.message?.id?.let { "agm_$it" } ?: ("agm_" + UUID.randomUUID())
         _isStreaming.value = true
         launchSend(submitted) { conv, draft ->
             if (host.durableComposer && (wantedId != conv.id || delivery?.result?.isCompleted == true)) {
@@ -1239,6 +1333,11 @@ class CodexChatBackend(
             }
             if (busy) {
                 // Codex is working on this chat: the message waits in Codex's queue and runs after the current turn
+                if (start != null && !start.beginWrite()) {
+                    store.onSendCancelled(clientId)
+                    return@launchSend
+                }
+                if (start != null) store.onSendQueued(clientId)
                 // (its project checkpoint, when on, is marked mid-turn and never holds the reply up)
                 host.beforeTurnInBackground(conv.id, updated.workspaceUri, clientId, text)
                 sentTo.add(conv.id)
@@ -1272,6 +1371,7 @@ class CodexChatBackend(
                 _notice.value = null
                 val newId = sw.getOrNull()?.threadId
                 if (newId == null) {
+                    if (start != null) store.onSendCancelled(clientId)
                     delivery?.rejected()
                     fail(threadId, clientId, L.codex.providers.couldNotMoveTheChatToValue(modelLabel(sel)), sw.exceptionOrNull())
                     return@launchSend
@@ -1296,6 +1396,7 @@ class CodexChatBackend(
                 })
                 val tid = r.getOrNull().obj().o("thread").str("id")
                 if (tid == null) {
+                    if (start != null) store.onSendCancelled(clientId)
                     delivery?.rejected()
                     fail(threadId, clientId, L.agent.codexChatBackend.couldNotStartTheCodexChat, r.exceptionOrNull())
                     return@launchSend
@@ -1334,6 +1435,16 @@ class CodexChatBackend(
                 delivery.rejected()
                 return@launchSend
             }
+            if (start != null && !start.beginWrite(awaitStart = true)) {
+                running.remove(threadId)
+                publishConversations()
+                if (attachedId == threadId) {
+                    transcript.removeLocalPrompt(clientId)
+                    emitNow()
+                } else shadows[threadId]?.removeLocalPrompt(clientId)
+                store.onSendCancelled(clientId)
+                return@launchSend
+            }
             val r = client.rpc("turn/start", buildJsonObject {
                 put("threadId", threadId)
                 put("input", inputFor(threadId))
@@ -1346,11 +1457,16 @@ class CodexChatBackend(
                 put("sandboxPolicy", CodexPolicy.sandboxPolicy(mode))
                 collaborationMode()?.let { put("collaborationMode", it) }
             })
+            val stopRequested = start?.finishStart() == true
             if (r.isSuccess) delivery?.accepted() else delivery?.rejected()
             if (r.isFailure) fail(threadId, clientId, L.agent.codexChatBackend.codexDidNotTakeTheMessage, r.exceptionOrNull())
             // the chat knows the message by its turn id once Codex has it
-            else if (checkpoint != null) r.getOrNull().obj().o("turn").str("id")?.let { turnId ->
-                backendScope.launch { checkpoint(turnId) }
+            else r.getOrNull().obj().o("turn").str("id")?.let { turnId ->
+                if (checkpoint != null) backendScope.launch { checkpoint(turnId) }
+                if (stopRequested) client.rpc("turn/interrupt", buildJsonObject {
+                    put("threadId", threadId)
+                    put("turnId", turnId)
+                }).onFailure { _toasts.tryEmit("Could not stop: ${it.message}") }
             }
         }
         return true
@@ -1503,9 +1619,7 @@ class CodexChatBackend(
                 }
             }
             backendScope.launch(worker) {
-                localConversations.remove(id)
-                lastServerList = lastServerList.filter { it.id != id }
-                synchronized(created) { created.remove(id) }
+                forgetThread(id)
                 publishConversations()
             }
             if (store.currentConversation.value?.id == id) startNewChat()
@@ -1970,77 +2084,10 @@ class CodexChatBackend(
 
     // ------------------------------------------------------------------ MCP servers (Codex's config.toml)
 
-    /** One MCP server of Codex's config, with its live state (null until a chat connected it). */
-    data class McpServer(val name: String, val config: JsonObject, val status: String?, val error: String?, val toolCount: Int)
+    /** Bind the editor and all follow-up checks to this bridge. */
+    internal fun mcpSettings() = CodexMcpSettings(client.forCurrentBridge(), host)
 
-    private suspend fun readMcpConfig(): JsonObject =
-        client.rpc("config/read", buildJsonObject { put("includeLayers", false) }).getOrThrow()
-            .obj().o("config").o("mcp_servers") ?: JsonObject(emptyMap())
-
-    /** The MCP servers in Codex's config (`mcp_servers`), with their state. */
-    suspend fun mcpList(): Result<List<McpServer>> = runCatching {
-        val cfg = readMcpConfig()
-        val live = client.rpc("mcpServerStatus/list", buildJsonObject { put("detail", "toolsAndAuthOnly") }, timeoutMs = 60_000).getOrNull()
-            .obj().a("data").orEmpty().mapNotNull { it.obj() }.associateBy { it.str("name").orEmpty() }
-        cfg.keys.sorted().map { name ->
-            val st = live[name]
-            val config = cfg[name].obj() ?: JsonObject(emptyMap())
-            McpServer(
-                name = name,
-                config = config,
-                // a turned-off server is still listed live, with no status and no error
-                status = if (config.bool("enabled") == false) "disabled"
-                    else st.str("runtimeStatus") ?: if (st != null && st.str("toolsError") == null) "connected" else if (st?.str("toolsError") != null) "failed" else null,
-                error = st.str("toolsError"),
-                toolCount = st.o("tools")?.size ?: 0
-            )
-        }
-    }
-
-    /** Names of the MCP servers in Codex's config. */
-    suspend fun mcpServerNames(): Result<Set<String>> = runCatching { readMcpConfig().keys }
-
-    private suspend fun writeMcp(name: String, value: JsonElement): Result<Unit> = runCatching {
-        client.rpc("config/batchWrite", buildJsonObject {
-            put("edits", JsonArray(listOf(buildJsonObject { put("keyPath", "mcp_servers.$name"); put("value", value); put("mergeStrategy", "replace") })))
-            put("reloadUserConfig", true)
-        }).getOrThrow()
-        client.rpc("config/mcpServer/reload")
-    }
-
-    /** Adds (or replaces) a local MCP server (a command Codex starts) for every Codex chat. */
-    suspend fun addLocalMcp(name: String, command: List<String>, env: Map<String, String>): Result<Unit> {
-        if (command.isEmpty()) return Result.failure(IllegalArgumentException("The command is empty"))
-        return writeMcp(name, buildJsonObject {
-            put("command", command.first())
-            if (command.size > 1) put("args", JsonArray(command.drop(1).map { JsonPrimitive(it) }))
-            if (env.isNotEmpty()) put("env", JsonObject(env.mapValues { JsonPrimitive(it.value) }))
-        })
-    }
-
-    /** Adds (or replaces) a remote (HTTP) MCP server for every Codex chat. */
-    suspend fun addRemoteMcp(name: String, url: String, headers: Map<String, String>): Result<Unit> =
-        writeMcp(name, buildJsonObject {
-            put("url", url)
-            if (headers.isNotEmpty()) put("http_headers", JsonObject(headers.mapValues { JsonPrimitive(it.value) }))
-        })
-
-    /** Edits the saved headers in place, including for a server that is turned off. */
-    internal suspend fun updateMcpHeaders(name: String, url: String, headers: Map<String, String>): Result<Unit> = runCatching {
-        val config = readMcpConfig().o(name)
-        check('.' !in name && host.isLocalAppMcpEndpoint(url) && config.str("url") == url &&
-            config.o("env_http_headers").orEmpty().keys.none(host::isMcpDeviceIdHeader)) { L.settings.mcpDeviceId.serverChanged }
-        writeConfigValue("mcp_servers.$name.http_headers", JsonObject(headers.mapValues { JsonPrimitive(it.value) }))
-        client.rpc("config/mcpServer/reload")
-    }
-
-    suspend fun removeMcp(name: String): Result<Unit> = writeMcp(name, JsonNull)
-
-    /** Turns server [name] off or on for every Codex chat (`enabled` of its entry in config.toml). */
-    suspend fun setMcpEnabled(name: String, enabled: Boolean): Result<Unit> = runCatching {
-        writeConfigValue("mcp_servers.$name.enabled", JsonPrimitive(enabled))
-        client.rpc("config/mcpServer/reload")
-    }
+    suspend fun mcpServerNames(): Result<Set<String>> = runCatching { mcpSettings().config().keys }
 
     /** Turns installed plugin [pluginId] (name@marketplace) off or on: `[plugins."<id>"] enabled` in config.toml. */
     suspend fun setPluginEnabled(pluginId: String, enabled: Boolean): Result<Unit> = runCatching {
@@ -2387,13 +2434,45 @@ class CodexChatBackend(
             }
             "thread/status/changed" -> if (tid != null) {
                 val active = p.o("status").str("type") == "active"
+                // A stale idle sent by thread/resume doesn't settle this new prompt.
+                if (!active && tid == attachedId && transcript.awaitingStart) return
                 if (if (active) running.add(tid) else running.remove(tid)) publishConversations()
                 if (!active && tid == attachedId && transcript.isTurnActive && p.o("status").str("type") == "idle") {
                     transcript.settleAll()
                     emitSoon()
                 }
             }
-            "thread/started", "thread/archived", "thread/unarchived", "thread/deleted" -> scheduleRefresh()
+            "thread/started" -> {
+                p.o("thread")?.let { codexConversation(it, false) }?.let { chat ->
+                    if (noteChild(chat)) publishConversations()
+                }
+                scheduleRefresh()
+            }
+            "thread/archived", "thread/unarchived", "thread/deleted" -> {
+                if (tid != null) {
+                    if (method == "thread/deleted") {
+                        forgetThread(tid)
+                    } else {
+                        val archived = method == "thread/archived"
+                        subagents.archive(tid, archived)
+                        localConversations[tid]?.let { localConversations[tid] = it.copy(archived = archived) }
+                        lastServerList = lastServerList.map { if (it.id == tid) it.copy(archived = archived) else it }
+                    }
+                    publishConversations()
+                }
+                scheduleRefresh()
+            }
+            "item/started", "item/completed" -> if (tid != null) {
+                val item = p.o("item")
+                if (item != null && noteSpawns(tid, item, item.long("startedAtMs") ?: System.currentTimeMillis(), live = true)) {
+                    publishConversations()
+                    scheduleRefresh()
+                }
+            }
+            "turn/started", "turn/completed" -> if (tid != null && subagents.contains(tid)) {
+                val changed = if (method == "turn/started") running.add(tid) else running.remove(tid)
+                if (changed) publishConversations()
+            }
             "skills/changed" -> refreshSkills(force = false)
             "thread/name/updated" -> if (tid != null) p.str("threadName")?.let { applyTitle(tid, it) }
             "account/rateLimits/updated" -> limitsOf(p.o("rateLimits"))?.let { _rateLimits.value = it }
@@ -2428,6 +2507,10 @@ class CodexChatBackend(
             "error" -> if (p.str("willRetry") == "true") _notice.value = L.agent.codexChatBackend.reconnectingO(p.o("error").str("message").orEmpty().take(140))
         }
         val changed = transcript.apply(method, p)
+        // Usage-only notifications intentionally skip the expensive transcript emission.
+        if (method == "thread/tokenUsage/updated" && isSelected(tid)) {
+            lastRequest.value = transcript.requestUsage?.let { tid to it }
+        }
         if (method == "turn/started") publishQueueTurn(tid)
         if (method == "turn/completed") {
             _notice.value = null
@@ -2598,6 +2681,7 @@ class CodexChatBackend(
         }
         if (!isSelected(id)) return
         _messages.value = messages
+        lastRequest.value = transcript.requestUsage?.let { id to it }
         if (host.supportsAsyncQuestions && !skipQuestions) {
             _asyncQuestion.value = transcript.asyncQuestion(dismissedAsyncItems)
         }

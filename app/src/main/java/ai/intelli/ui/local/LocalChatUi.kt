@@ -1,9 +1,11 @@
 package ai.intelli.ui.local
 
 import ai.intelli.ui.components.AgentControlMenu
-import ai.intelli.ui.components.ChipOrder
+import ai.intelli.domain.model.RequestUsage
+import ai.intelli.ui.components.UsageActions
+import ai.intelli.ui.components.rememberUsageControls
 import ai.intelli.ui.components.ContextDropdown
-import ai.intelli.ui.components.ContextMeter
+import ai.intelli.ui.components.ContextReading
 import ai.intelli.ui.models.ModelPickerPanel
 import ai.intelli.ui.models.ModelResults
 import androidx.compose.foundation.lazy.items
@@ -26,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Compress
-import androidx.compose.material.icons.outlined.DataUsage
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Download
@@ -78,6 +79,9 @@ import ai.intelli.ui.settings.SettingsSection
 import ai.intelli.ui.settings.search.SearchableSetting
 import ai.intelli.ui.settings.agents.AgentEditGuard
 import ai.intelli.ui.settings.components.SettingsSlider
+import ai.intelli.ui.settings.components.SettingsActions
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import ai.intelli.ui.settings.search.searchableSetting
 
 /** 8192 → "8K", 32000 → "32K", 2140 → "2.1K", 512 → "512". */
@@ -114,6 +118,9 @@ fun LocalControlsStrip(backend: LocalChatBackend) {
     val model = status?.models?.firstOrNull { it.id == selected && it.installed }
     val ctx = model?.context ?: 0
     var contextOpen by remember(ai.intelli.ui.components.LocalChatKey.current) { mutableStateOf(false) }
+    val measured = messages.lastOrNull()?.takeIf { it.modelId == selected }?.tokenUsage?.totalTokens
+    val usage = RequestUsage(used = used.toLong(), window = ctx.toLong(), model = selected, estimated = measured != used)
+    val controls = rememberUsageControls(usage, messages.isNotEmpty()) { contextOpen = true }
     var settingsSheet by remember { mutableStateOf(false) }
     var confirmCompact by remember { mutableStateOf(false) }
 
@@ -129,13 +136,7 @@ fun LocalControlsStrip(backend: LocalChatBackend) {
                 backend.prefs.update { it.copy(thinking = enabled) }
             }
         }
-        if (ctx > 0) {
-            Action(
-                L.local.chatUi.context, Icons.Outlined.DataUsage,
-                "${short(used)} / ${short(ctx)} · ${(fraction * 100).toInt()}%",
-                levelColor(fraction, settings.compactAtPercent / 100f), chip = ChipOrder.Context
-            ) { contextOpen = true }
-        }
+        UsageActions(controls)
         if (messages.size > 1) {
             Action(L.local.chatUi.compact, Icons.Outlined.Compress, enabled = !streaming) { confirmCompact = true }
         }
@@ -143,10 +144,7 @@ fun LocalControlsStrip(backend: LocalChatBackend) {
     }
 
     ContextDropdown(contextOpen, { contextOpen = false }) {
-        ContextMeter(
-            L.local.chatUi.thisChatHoldsAboutValueOf("%,d".format(used), "%,d".format(ctx), (fraction * 100).toInt()),
-            fraction.toDouble()
-        )
+        ContextReading(usage, messages.isNotEmpty())
         Note(
             if (settings.autoCompact) L.local.chatUi.whenItReachesCompactatpercentOlder(settings.compactAtPercent)
             else L.local.chatUi.autoCompactIsOffWhenThe
@@ -238,8 +236,8 @@ private fun SamplingRow(
     if (ai.intelli.ui.settings.components.inSettingsPage()) {
         SettingsSlider(title, value ?: range.start, range, steps,
             format = { if (value == null) L.common.default else format(it) },
-            onChange = { onChange(it) }, onReset = if (value == null) null else ({ onChange(null) }),
-            adjustment = (range.endInclusive - range.start) / (steps + 1))
+            onChange = { onChange(it) }, onReset = { onChange(null) },
+            adjustment = (range.endInclusive - range.start) / (steps + 1), resetEnabled = value != null)
         Note(detail)
         return
     }
@@ -264,7 +262,7 @@ private fun SamplingRow(
 @Composable
 private fun SwitchRow(title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     if (ai.intelli.ui.settings.components.inSettingsPage()) {
-        ai.intelli.ui.settings.components.SettingsSwitch(title, checked, onChange, hint = detail)
+        ai.intelli.ui.settings.components.SettingsSwitch(title, checked, onChange, hint = detail, horizontalPadding = 0.dp)
         return
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -305,9 +303,10 @@ fun LocalChatSettingsPanel(prefs: LocalAgentPreferences, model: LocalLlmModel?, 
                 SectionTitle(L.local.chatUi.systemPrompt, L.local.chatUi.whatTheModelReadsBeforeEvery)
                 OutlinedTextField(
                     value = draft, onValueChange = { draft = it },
-                    modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 8, textStyle = MaterialTheme.typography.bodySmall
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = L.local.chatUi.systemPrompt },
+                    minLines = 2, maxLines = 8, textStyle = MaterialTheme.typography.bodySmall
                 )
-                Row {
+                SettingsActions {
                     TextButton(modifier = Modifier.searchableSetting(SettingsSection.LOCAL_DEFAULTS, L.local.chatUi.save), enabled = draft.trim() != s.systemPrompt, onClick = { set { it.copy(systemPrompt = draft.trim()) } }) { Text(L.local.chatUi.save) }
                     TextButton(modifier = Modifier.searchableSetting(SettingsSection.LOCAL_DEFAULTS, L.local.chatUi.resetToDefault), enabled = s.systemPrompt != LocalChatSettings.DEFAULT_SYSTEM_PROMPT, onClick = {
                         set { it.copy(systemPrompt = LocalChatSettings.DEFAULT_SYSTEM_PROMPT) }
