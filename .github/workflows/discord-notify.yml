@@ -264,11 +264,11 @@ jobs:
                   msg = os.environ.get("TEST_MESSAGE") or "Notifications are connected for AntiTox Code!"
                   if dispatch_mode == "announce":
                       embed["title"] = clip(os.environ.get("CUSTOM_TITLE") or "AntiTox Code Update", 256)
-                      embed["url"] = "https://spidertox.github.io/AntiTox-Code/"
+                      embed["url"] = "https://spidertox.github.io/AntiTox-Code-website/"
                       embed["color"] = 0x7C3AED
                       embed["description"] = clip(msg, 2000)
                       embed["fields"] = [
-                          {"name": "Website", "value": "[spidertox.github.io/AntiTox-Code](https://spidertox.github.io/AntiTox-Code/)", "inline": True},
+                          {"name": "Website", "value": "[spidertox.github.io/AntiTox-Code-website](https://spidertox.github.io/AntiTox-Code-website/)", "inline": True},
                           {"name": "Download", "value": "[GitHub Releases](https://github.com/spidertox/AntiTox-Code/releases)", "inline": True},
                       ]
                   else:
@@ -393,7 +393,7 @@ jobs:
                       header = f"<b>{esc(title)}</b>"
                       text = fit_tg_message(header, clip(msg, 3200), footer)
                       return text, [
-                          [{"text": "🌐 Website", "url": "https://spidertox.github.io/AntiTox-Code/"},
+                          [{"text": "🌐 Website", "url": "https://spidertox.github.io/AntiTox-Code-website/"},
                            {"text": "⬇️ Download APK", "url": "https://github.com/spidertox/AntiTox-Code/releases"}],
                           [{"text": "💬 Discord", "url": "https://discord.gg/TvtxRqtPv"},
                            {"text": "📢 Telegram", "url": "https://t.me/spidertoxlabs"}],

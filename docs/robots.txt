@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://spidertox.github.io/AntiTox-Code/sitemap.xml
