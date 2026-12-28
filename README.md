@@ -261,7 +261,7 @@ Intelli can also run a Linux desktop (XFCE or LXQt) through its own build of Ter
 <summary><b>Notes, languages, backups and updates</b></summary>
 
 - Notes and to-do lists inside the app and in the floating bubble; agents can read and update them through the Notes MCP.
-- Every text in the app can be translated. The app ships only English; other languages are community-made and downloaded in **Settings → Language → Get more languages** from [Intelli Languages](https://github.com/spidertox/Intelli-languages).
+- Every text in the app can be translated. The app ships only English; other languages are community-made and downloaded in **Settings → Language → Get more languages** from [Antitox Languages](https://github.com/spidertox/Antitox-languages).
 - Back up and restore the Linux rootfs, projects and chat history to phone storage, with an optional uninstall shield and a guard against **Clear data**.
 - In-app update checks, APK updates, and diagnostics: a network inspector, live stream counts and daemon logs.
 
@@ -366,9 +366,9 @@ AntiTox Code *(formerly Intelli)* comes in parts that link to each other:
 | :--- | :--- | :--- |
 | **AntiTox Code** *(formerly Intelli)* | The coding agents, a Linux terminal, an editor and a browser on your phone. With **Connect to PC** it also uses the agents of a PC that runs AntiTox Code for VS Code. | [spidertox/AntiTox-Code](https://github.com/spidertox/AntiTox-Code) |
 | **AntiTox Code for VS Code** | The same agents and chat in a VS Code sidebar. Its **Connect phone** lets the app on your phone use them. | [spidertox/AntiTox-Code-vscode-extension](https://github.com/spidertox/AntiTox-Code-vscode-extension) · install: [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=spidertox.intelli-vscode-extension), [Open VSX](https://open-vsx.org/extension/spidertox/AntiTox-Code-vscode-extension) |
-| **Intelli Browser Bridge** (Chrome extension) | Lets agents in AntiTox Code for VS Code use your real Chrome. Not needed by the Android app, which has its own browser. | [spidertox/Intelli-browser-extension](https://github.com/spidertox/Intelli-browser-extension) · not in the Chrome Web Store yet: installed with *Load unpacked* from AntiTox Code for VS Code |
-| **Intelli Languages** | The app's translations, made by the people who use it and downloaded from **Settings → Language → Get more languages** (the app ships only English). | [spidertox/Intelli-languages](https://github.com/spidertox/Intelli-languages) |
-| **Intelli mini apps** | The official mini apps (Habits, Pocket Notes, Sky, Gallery, Focus, Dev Toolbox, Explorer, Showcase), installed from **Mini Apps → Get apps**, plus the guide to building and publishing your own. These are for showcase only, not for use, and will be removed in future. | [spidertox/Intelli-mini-apps](https://github.com/spidertox/Intelli-mini-apps) |
+| **Antitox Browser Bridge** (Chrome extension) | Lets agents in AntiTox Code for VS Code use your real Chrome. Not needed by the Android app, which has its own browser. | [spidertox/Antitox-browser-extension](https://github.com/spidertox/Antitox-browser-extension) · not in the Chrome Web Store yet: installed with *Load unpacked* from AntiTox Code for VS Code |
+| **Antitox Languages** | The app's translations, made by the people who use it and downloaded from **Settings → Language → Get more languages** (the app ships only English). | [spidertox/Antitox-languages](https://github.com/spidertox/Antitox-languages) |
+| **Antitox mini apps** | The official mini apps (Habits, Pocket Notes, Sky, Gallery, Focus, Dev Toolbox, Explorer, Showcase), installed from **Mini Apps → Get apps**, plus the guide to building and publishing your own. These are for showcase only, not for use, and will be removed in future. | [spidertox/Antitox-mini-apps](https://github.com/spidertox/Antitox-mini-apps) |
 
 **Other similar apps:** AntiTox Code not the right fit? [**Mobile Harness**](https://github.com/techjarves/Mobile-Harness) runs Claude Code, DeepSeek and Antigravity agents in an Ubuntu (PRoot) workspace, and [**AndroidHarness**](https://github.com/Sanuu7/AndroidHarness) is a native app with its own coding agent, free built-in models and offline models.
 
@@ -376,7 +376,7 @@ AntiTox Code *(formerly Intelli)* comes in parts that link to each other:
 
 ## Community
 
-Issues, ideas and pull requests are welcome. **Translations** go to [Intelli Languages](https://github.com/spidertox/Intelli-languages). For help or bug reports, open a thread in [GitHub Issues](https://github.com/spidertox/AntiTox-Code/issues), join the [Discord](https://discord.gg/TvtxRqtPv), or hear about new releases first on [Telegram](https://t.me/spidertoxlabs).
+Issues, ideas and pull requests are welcome. **Translations** go to [Antitox Languages](https://github.com/spidertox/Antitox-languages). For help or bug reports, open a thread in [GitHub Issues](https://github.com/spidertox/AntiTox-Code/issues), join the [Discord](https://discord.gg/TvtxRqtPv), or hear about new releases first on [Telegram](https://t.me/spidertoxlabs).
 
 **Docs and guides:** the user guide lives on the [website](https://antitox-code.pages.dev/) — how to install and set up AntiTox Code (formerly Intelli), every screen and setting, the agents, MCP, plugins, mini apps, how-to guides and troubleshooting. Its source is [spidertox/AntiTox-Code-website](https://github.com/spidertox/AntiTox-Code-website), and every docs page has an **Edit this page on GitHub** link. There is also a [promo page](https://antitox-code.pages.dev/promo), a [Dev.to story](https://dev.to/spidertox/how-i-built-a-mobile-workspace-to-run-claude-code-and-ai-agents-on-android-4p14) about building Intelli / AntiTox Code, the [Plugin SDK](extension_docs/README.md) and the [User Guide](user_docs/README.md).
 

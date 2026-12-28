@@ -17,7 +17,7 @@ import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 /**
- * Community languages: translations hosted in the Intelli-languages repository on GitHub. The app ships only English,
+ * Community languages: translations hosted in the Antitox-languages repository on GitHub. The app ships only English,
  * so every other language comes from here (or is made by the user).
  *
  * The repository's index.json (rebuilt by its publish workflow) lists every pack with its SHA-256; a pack is
@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit
  * or, on launch while the app is in a community language, [LanguageUpdateCheck] looks for that language's update.
  */
 object LanguageRepo {
-    const val REPO = "spidertox/Intelli-languages"
+    const val REPO = "spidertox/Antitox-languages"
     const val PAGE = "https://github.com/$REPO"
     const val CONTRIBUTING = "$PAGE/blob/HEAD/CONTRIBUTING.md"
     const val SHARE_FORM = "$PAGE/issues/new?template=share-translation.yml"
