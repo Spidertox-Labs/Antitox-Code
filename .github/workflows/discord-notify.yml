@@ -442,7 +442,20 @@ jobs:
                       print(f"::error::[Discord] Webhook returned HTTP {e.code} for {label}.")
                       return False
                   except urllib.error.URLError as e:
+                      if attempt < 3:
+                          wait = 2.0 * (attempt + 1)
+                          print(f"[Discord] Transient error on {label} ({e.reason}); retrying in {wait:.1f}s...")
+                          time.sleep(wait)
+                          continue
                       print(f"::error::[Discord] Failed to reach webhook for {label}: {e.reason}")
+                      return False
+                  except (TimeoutError, ConnectionResetError, OSError) as e:
+                      if attempt < 3:
+                          wait = 2.0 * (attempt + 1)
+                          print(f"[Discord] Network error on {label} ({e}); retrying in {wait:.1f}s...")
+                          time.sleep(wait)
+                          continue
+                      print(f"::error::[Discord] Network error for {label}: {e}")
                       return False
               return False
 
@@ -497,7 +510,21 @@ jobs:
                       return False
                   except urllib.error.URLError as e:
                       reason = str(e.reason).replace(TG_TOKEN, "***")
+                      if attempt < 3:
+                          wait = 2.0 * (attempt + 1)
+                          print(f"[Telegram] Transient error on {label} ({reason}); retrying in {wait:.1f}s...")
+                          time.sleep(wait)
+                          continue
                       print(f"::error::[Telegram] Failed to reach API for {label}: {reason}")
+                      return False
+                  except (TimeoutError, ConnectionResetError, OSError) as e:
+                      reason = str(e).replace(TG_TOKEN, "***")
+                      if attempt < 3:
+                          wait = 2.0 * (attempt + 1)
+                          print(f"[Telegram] Network error on {label} ({reason}); retrying in {wait:.1f}s...")
+                          time.sleep(wait)
+                          continue
+                      print(f"::error::[Telegram] Network error for {label}: {reason}")
                       return False
               return False
 

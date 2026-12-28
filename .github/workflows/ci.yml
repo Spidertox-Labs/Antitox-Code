@@ -7,6 +7,12 @@ on:
       - main
       - master
   workflow_dispatch:
+    inputs:
+      verify_release:
+        description: 'Also run R8 minified release verification (no APK signing or publishing)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,6 +40,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: 'agy_ide_bridge/go.mod'
+          cache-dependency-path: 'agy_ide_bridge/go.sum'
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -56,3 +63,7 @@ jobs:
 
       - name: Build Standard Debug APK
         run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify R8 Minified Release Build (Dry Run)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_release }}
+        run: ./gradlew --no-daemon :app:minifyReleaseWithR8
