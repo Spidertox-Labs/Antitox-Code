@@ -482,7 +482,7 @@ private fun TerminalCard(state: AndroidDevManager.State, cardBg: Color, cardBord
         mutableStateOf(requested == "settings.androidDev.setUpInTheTerminal")
     }
     val repo = runCatching { ai.intelli.ui.browser.PluginRepositories.parse(state.source) }.getOrNull()
-    val raw = "https://raw.githubusercontent.com/${repo?.slug ?: "spidertox/Intelli-plugins"}/${repo?.ref?.ifBlank { "main" } ?: "main"}/android-dev/skills/android-dev/scripts"
+    val raw = "https://raw.githubusercontent.com/${repo?.slug ?: "spidertox/AntiTox-Code-plugins"}/${repo?.ref?.ifBlank { "main" } ?: "main"}/android-dev/skills/android-dev/scripts"
     val s = "\$PREFIX/share/intelli-android/android-setup.sh"
     // In the Ubuntu chroot the script runs inside it, as root (Intelli copies the files to /opt/intelli/share/intelli-android)
     val c = "sudo env INTELLI_RUNTIME=chroot bash /opt/intelli/share/intelli-android/android-setup.sh"

@@ -41,7 +41,7 @@ import ai.intelli.i18n.L
  * terminal. When Intelli's Ubuntu chroot is the phone's runtime, REA installs into the chroot itself instead (the same
  * scripts, run there as root: see [ChrootSetup]), since the agents run there.
  *
- * Nothing of REA ships in the APK: the setup scripts live in the Intelli-plugins repository
+ * Nothing of REA ships in the APK: the setup scripts live in the AntiTox-Code-plugins repository
  * (rea/skills/rea/scripts) and are downloaded into $PREFIX/share/intelli-rea when the user asks for them. Every
  * install step runs `rea-setup.sh <step>`, the same script the REA skill plugin tells agents to run.
  *
@@ -53,7 +53,7 @@ object ReaManager {
     private const val PREFS = "rea_settings"
 
     /** Where the setup files and the skill plugin come from (owner/repo@branch). */
-    const val DEFAULT_SOURCE = "spidertox/Intelli-plugins@main"
+    const val DEFAULT_SOURCE = "spidertox/AntiTox-Code-plugins@main"
     private const val SCRIPTS_PATH = "rea/skills/rea/scripts"
     const val PLUGIN_ID = "rea"
     const val CONTAINER = "ubuntu"

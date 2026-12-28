@@ -582,7 +582,7 @@ private fun ManualSetupCard(state: ReaManager.State, cardBg: Color, cardBorder: 
         mutableStateOf(requested == "settings.rea.setUpInTheTerminal")
     }
     val repo = runCatching { ai.intelli.ui.browser.PluginRepositories.parse(state.source) }.getOrNull()
-    val raw = "https://raw.githubusercontent.com/${repo?.slug ?: "spidertox/Intelli-plugins"}/${repo?.ref?.ifBlank { "main" } ?: "main"}/rea/skills/rea/scripts"
+    val raw = "https://raw.githubusercontent.com/${repo?.slug ?: "spidertox/AntiTox-Code-plugins"}/${repo?.ref?.ifBlank { "main" } ?: "main"}/rea/skills/rea/scripts"
     // In the Ubuntu chroot the scripts run inside it, as root (Intelli copies the files to /opt/intelli/share/intelli-rea)
     val chrootSetup = "sudo env INTELLI_RUNTIME=chroot bash /opt/intelli/share/intelli-rea/rea-setup.sh"
     val steps = if (state.chroot) listOf(
