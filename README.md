@@ -132,7 +132,7 @@ AntiTox Code *(formerly Intelli)* unites a native **Jetpack Compose UI** with a 
     </td>
     <td width="50%" valign="top">
       <h3>Connect to PC and Server Mode</h3>
-      <p>Pair with <a href="https://github.com/spidertox/AntiTox-Code-vscode-extension">AntiTox Code for VS Code</a> and the same chats live on phone and PC. Or run the bridge and agents on your own VPS and keep the phone light — see <a href="#server-mode">Server mode</a>.</p>
+      <p>Pair with <a href="https://github.com/spidertox/Antitox-vscode-extension">AntiTox Code for VS Code</a> and the same chats live on phone and PC. Or run the bridge and agents on your own VPS and keep the phone light — see <a href="#server-mode">Server mode</a>.</p>
     </td>
   </tr>
 </table>
@@ -365,7 +365,7 @@ AntiTox Code *(formerly Intelli)* comes in parts that link to each other:
 | Project | What it is | Repository |
 | :--- | :--- | :--- |
 | **AntiTox Code** *(formerly Intelli)* | The coding agents, a Linux terminal, an editor and a browser on your phone. With **Connect to PC** it also uses the agents of a PC that runs AntiTox Code for VS Code. | [spidertox/AntiTox-Code](https://github.com/spidertox/AntiTox-Code) |
-| **AntiTox Code for VS Code** | The same agents and chat in a VS Code sidebar. Its **Connect phone** lets the app on your phone use them. | [spidertox/AntiTox-Code-vscode-extension](https://github.com/spidertox/AntiTox-Code-vscode-extension) · install: [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=spidertox.intelli-vscode-extension), [Open VSX](https://open-vsx.org/extension/spidertox/AntiTox-Code-vscode-extension) |
+| **AntiTox Code for VS Code** | The same agents and chat in a VS Code sidebar. Its **Connect phone** lets the app on your phone use them. | [spidertox/Antitox-vscode-extension](https://github.com/spidertox/Antitox-vscode-extension) · install: [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=spidertox.intelli-vscode-extension), [Open VSX](https://open-vsx.org/extension/spidertox/intelli-vscode-extension) |
 | **Antitox Browser Bridge** (Chrome extension) | Lets agents in AntiTox Code for VS Code use your real Chrome. Not needed by the Android app, which has its own browser. | [spidertox/Antitox-browser-extension](https://github.com/spidertox/Antitox-browser-extension) · not in the Chrome Web Store yet: installed with *Load unpacked* from AntiTox Code for VS Code |
 | **Antitox Languages** | The app's translations, made by the people who use it and downloaded from **Settings → Language → Get more languages** (the app ships only English). | [spidertox/Antitox-languages](https://github.com/spidertox/Antitox-languages) |
 | **Antitox mini apps** | The official mini apps (Habits, Pocket Notes, Sky, Gallery, Focus, Dev Toolbox, Explorer, Showcase), installed from **Mini Apps → Get apps**, plus the guide to building and publishing your own. These are for showcase only, not for use, and will be removed in future. | [spidertox/Antitox-mini-apps](https://github.com/spidertox/Antitox-mini-apps) |
