@@ -58,20 +58,28 @@ Chat with coding agents, edit projects, run real Linux commands and preview live
 
 <div align="center">
 
-<a href="https://github.com/Spidertox-Labs/Antitox-Code/releases">
+<a href="https://github.com/Spidertox-Labs/Antitox-Code/releases/latest">
   <img src="https://img.shields.io/badge/Download-Latest_APK-B6FF3B?style=for-the-badge&logo=android&logoColor=black" alt="Download Latest APK">
 </a>
+<a href="https://github.com/Spidertox-Labs/Antitox-Code/releases">
+  <img src="https://img.shields.io/badge/All_Releases-Stable_%26_Beta-5B21B6?style=for-the-badge&logo=github&logoColor=white" alt="All Releases">
+</a>
 
-<p><strong>One app, package <code>ai.intelli</code></strong><br>
+<br>
+
+[![Downloads](https://img.shields.io/github/downloads/Spidertox-Labs/Antitox-Code/total?style=flat-square&label=Downloads&color=B6FF3B&logo=github&logoColor=black)](https://github.com/Spidertox-Labs/Antitox-Code/releases)
+[![Stable](https://img.shields.io/github/v/release/Spidertox-Labs/Antitox-Code?style=flat-square&label=Stable&color=7C3AED&logo=android&logoColor=white)](https://github.com/Spidertox-Labs/Antitox-Code/releases/latest)
+[![Latest Beta](https://img.shields.io/github/v/release/Spidertox-Labs/Antitox-Code?include_prereleases&style=flat-square&label=Latest%20Beta&color=38BDF8&logo=github&logoColor=white)](https://github.com/Spidertox-Labs/Antitox-Code/releases)
+[![Package](https://img.shields.io/badge/Package-ai.intelli-5B21B6?style=flat-square)](#download)
+
+<p><strong><!-- downloads-total -->951<!-- /downloads-total --> total downloads · Package <code>ai.intelli</code></strong><br>
 <sub>Sets up its own Linux environment · No root required · Installs next to the real Termux app</sub></p>
+
+![Antitox Code (formerly Intelli AI) APK downloads by version](docs/readme/downloads.svg)
 
 </div>
 
-**<!-- downloads-total -->690<!-- /downloads-total --> total downloads**
-
-![AntiTox Code (formerly Intelli) APK downloads by version](docs/readme/downloads.svg)
-
-The total includes all release files. The bars count APK downloads across all builds of each version, including updates and repeat downloads.
+The total includes all release files. The bars count APK downloads across all builds of each version (ARM64, Ubuntu Chroot and x86_64), including updates and repeat downloads.
 
 <br>
 
