@@ -66,4 +66,4 @@ jobs:
 
       - name: Verify R8 Minified Release Build (Dry Run)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_release }}
-        run: ./gradlew --no-daemon :app:minifyReleaseWithR8
+        run: ./gradlew --no-daemon :app:minifyReleaseWithR8 -Pnetcap=bundle
