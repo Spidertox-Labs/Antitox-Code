@@ -22,7 +22,7 @@ Chat with coding agents, edit projects, run real Linux commands and preview live
 
 [**Download APK**](https://github.com/spidertox/AntiTox-Code/releases) &nbsp;•&nbsp;
 [**▶ Watch promo**](https://youtu.be/Wo-0vRtxyv0) &nbsp;•&nbsp;
-[**Website**](https://spidertox.github.io/AntiTox-Code-website/) &nbsp;•&nbsp;
+[**Website**](https://antitox-code.pages.dev/) &nbsp;•&nbsp;
 [**Quickstart**](#quickstart) &nbsp;•&nbsp;
 [**Capabilities**](#capabilities) &nbsp;•&nbsp;
 [**Architecture**](#architecture) &nbsp;•&nbsp;
@@ -378,14 +378,14 @@ AntiTox Code *(formerly Intelli)* comes in parts that link to each other:
 
 Issues, ideas and pull requests are welcome. **Translations** go to [Intelli Languages](https://github.com/spidertox/Intelli-languages). For help or bug reports, open a thread in [GitHub Issues](https://github.com/spidertox/AntiTox-Code/issues), join the [Discord](https://discord.gg/TvtxRqtPv), or hear about new releases first on [Telegram](https://t.me/spidertoxlabs).
 
-**Docs and guides:** the user guide lives on the [website](https://spidertox.github.io/AntiTox-Code-website/) — how to install and set up AntiTox Code (formerly Intelli), every screen and setting, the agents, MCP, plugins, mini apps, how-to guides and troubleshooting. Its source is [spidertox/AntiTox-Code-website](https://github.com/spidertox/AntiTox-Code-website), and every docs page has an **Edit this page on GitHub** link. There is also a [promo page](https://spidertox.github.io/AntiTox-Code-website/promo.html), a [Dev.to story](https://dev.to/spidertox/how-i-built-a-mobile-workspace-to-run-claude-code-and-ai-agents-on-android-4p14) about building Intelli / AntiTox Code, the [Plugin SDK](extension_docs/README.md) and the [User Guide](user_docs/README.md).
+**Docs and guides:** the user guide lives on the [website](https://antitox-code.pages.dev/) — how to install and set up AntiTox Code (formerly Intelli), every screen and setting, the agents, MCP, plugins, mini apps, how-to guides and troubleshooting. Its source is [spidertox/AntiTox-Code-website](https://github.com/spidertox/AntiTox-Code-website), and every docs page has an **Edit this page on GitHub** link. There is also a [promo page](https://antitox-code.pages.dev/promo), a [Dev.to story](https://dev.to/spidertox/how-i-built-a-mobile-workspace-to-run-claude-code-and-ai-agents-on-android-4p14) about building Intelli / AntiTox Code, the [Plugin SDK](extension_docs/README.md) and the [User Guide](user_docs/README.md).
 
 <details>
 <summary><b>Analytics</b></summary>
 
 Official release builds of AntiTox Code *(formerly Intelli)* use [PostHog](https://posthog.com) (US Cloud) for anonymous product analytics, feature flags, scrubbed error tracking, and masked mobile session replay. It uses an anonymous deterministic install UUID (never your raw Android ID, account email, or name) and strips API keys, tokens, URL query parameters, IP addresses, and local file paths before upload.
 
-Session Replay masks all text inputs, images, Private Space (`FLAG_SECURE`), credentials/SSH forms, chat messages/composers, and terminal views by default, with Logcat capture disabled (`captureLogcat = false`). Debug builds without an explicit developer token and unofficial/repacked builds do not send telemetry. You can opt out anytime in **Settings → About → Telemetry & Crash Diagnostics**; see the [Privacy Policy](https://spidertox.github.io/AntiTox-Code-website/privacy.html#telemetry) for details.
+Session Replay masks all text inputs, images, Private Space (`FLAG_SECURE`), credentials/SSH forms, chat messages/composers, and terminal views by default, with Logcat capture disabled (`captureLogcat = false`). Debug builds without an explicit developer token and unofficial/repacked builds do not send telemetry. You can opt out anytime in **Settings → About → Telemetry & Crash Diagnostics**; see the [Privacy Policy](https://antitox-code.pages.dev/privacy#telemetry) for details.
 
 </details>
 
