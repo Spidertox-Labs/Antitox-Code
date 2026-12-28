@@ -5,7 +5,7 @@ set -euo pipefail
 # Move the Intelli Linux rootfs assets to a GitHub release.
 #
 # The app downloads two ~400 MB zips from the Intelli release:
-#   https://github.com/spidertox/Intelli/releases/tag/rootfs-v2
+#   https://github.com/Spidertox-Labs/Antitox-Code/releases/tag/rootfs-v2
 # This script downloads them once, checks their SHA-256, and uploads them,
 # byte for byte, to a release tag named "rootfs-v2" in the target repository.
 # Set SRC_REPO to override the repository the files are downloaded from.
@@ -20,9 +20,9 @@ set -euo pipefail
 #   scripts/migrate_rootfs.sh --update-code   # also rewrite the URLs in the app source
 # -----------------------------------------------------------------------------
 
-REPO="spidertox/Intelli"
+REPO="Spidertox-Labs/Antitox-Code"
 TAG="rootfs-v2"
-SRC_REPO="${SRC_REPO:-spidertox/Intelli}"
+SRC_REPO="${SRC_REPO:-Spidertox-Labs/Antitox-Code}"
 WORK_DIR="${ROOTFS_WORK_DIR:-$(pwd)/rootfs-v2}"
 
 # name:sha256 (from app/src/main/java/ai/intelli/data/local/LocalEnvironmentManager.kt)

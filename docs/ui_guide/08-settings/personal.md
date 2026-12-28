@@ -10,7 +10,7 @@ Follows [8.alpha](alpha.md#appearance-appearance) and [design rules](design.md):
 - **Text size** (`TEXT_SIZE`): App (`75–130%`, Reset + Apply) or Chat (`75–160%`, presets + live preview, commits on release).
 - **Custom fonts** (`CUSTOM_FONTS`): App / Chat / Terminal / Code editor selector, one real sample, checked compatible faces, separate Files card.
 - **Glass & motion** (`GLASS_MOTION`): global glass switch, `Light`/`Standard`/`Strong` strength, independent menu expansion, local **Try menu**.
-- **Pets** (`PETS`): compact active pet card + `My pets` (`MY_PETS`), `Add a pet` (`PET_ADD`), `Pet store` (`PET_STORE` — `spidertox/Intelli-pets`), `Behavior` (`PET_BEHAVIOR`), `Outside the app` (`PET_OUTSIDE`), `Power` (`PET_POWER`).
+- **Pets** (`PETS`): compact active pet card + `My pets` (`MY_PETS`), `Add a pet` (`PET_ADD`), `Pet store` (`PET_STORE` — `Spidertox-Labs/Antitox-Code-pets`), `Behavior` (`PET_BEHAVIOR`), `Outside the app` (`PET_OUTSIDE`), `Power` (`PET_POWER`).
 
 ## 8.4 · Chat, navigation, notifications, language & home screen
 

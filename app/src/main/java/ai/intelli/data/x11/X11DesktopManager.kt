@@ -39,7 +39,7 @@ import ai.intelli.i18n.L
  * Settings → X11 Desktop: sets up Termux:X11 (the app that shows the desktop, its companion
  * termux package with the `termux-x11` command, and a desktop such as XFCE) and starts/stops it.
  *
- * It uses Intelli's own Termux:X11 build (github.com/spidertox/Termux-x12), package ai.intelli.x11, signed
+ * It uses Intelli's own Termux:X11 build (github.com/Spidertox-Labs/Termux-x12), package ai.intelli.x11, signed
  * with Intelli's key. That app joins Intelli's UID (sharedUserId ai.intelli) and process, so Android keeps the
  * desktop at full speed while it is on screen. Its companion package is intelli-termux-x12 from the same
  * release; the official termux-x11-nightly's loader only starts the official Termux:X11, so it is replaced when
@@ -60,7 +60,7 @@ object X11DesktopManager {
     const val COMPANION_INTELLI = "intelli-termux-x12"
     const val COMPANION_OFFICIAL = "termux-x11-nightly"
 
-    private const val FORK_REPO = "spidertox/Termux-x12"
+    private const val FORK_REPO = "Spidertox-Labs/Termux-x12"
     const val FORK_RELEASES_PAGE = "https://github.com/$FORK_REPO/releases/latest"
     private const val FORK_APK_URL = "https://github.com/$FORK_REPO/releases/latest/download/intelli-termux-x12-sharedUid.apk"
     private const val FORK_RELEASE_API = "https://api.github.com/repos/$FORK_REPO/releases/latest"

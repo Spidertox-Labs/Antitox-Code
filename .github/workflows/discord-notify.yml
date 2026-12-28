@@ -78,14 +78,14 @@ jobs:
           import urllib.request
           from datetime import datetime, timezone
 
-          ICON_URL = "https://raw.githubusercontent.com/spidertox/AntiTox-Code/main/docs/readme/icon.png"
+          ICON_URL = "https://raw.githubusercontent.com/Spidertox-Labs/Antitox-Code/main/docs/readme/icon.png"
           WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
           TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
           TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
           event_name = os.environ.get("GITHUB_EVENT_NAME", "")
           event_path = os.environ.get("GITHUB_EVENT_PATH", "")
-          repo = os.environ.get("GITHUB_REPOSITORY", "spidertox/AntiTox-Code")
+          repo = os.environ.get("GITHUB_REPOSITORY", "Spidertox-Labs/Antitox-Code")
           actor = os.environ.get("GITHUB_ACTOR", "github")
           dispatch_mode = os.environ.get("DISPATCH_MODE", "test") or "test"
           dispatch_target = os.environ.get("DISPATCH_TARGET", "both") or "both"
@@ -269,7 +269,7 @@ jobs:
                       embed["description"] = clip(msg, 2000)
                       embed["fields"] = [
                           {"name": "Website", "value": "[antitox-code.pages.dev](https://antitox-code.pages.dev/)", "inline": True},
-                          {"name": "Download", "value": "[GitHub Releases](https://github.com/spidertox/AntiTox-Code/releases)", "inline": True},
+                          {"name": "Download", "value": "[GitHub Releases](https://github.com/Spidertox-Labs/Antitox-Code/releases)", "inline": True},
                       ]
                   else:
                       embed["title"] = "✅ Discord Webhook Connected"
@@ -394,7 +394,7 @@ jobs:
                       text = fit_tg_message(header, clip(msg, 3200), footer)
                       return text, [
                           [{"text": "🌐 Website", "url": "https://antitox-code.pages.dev/"},
-                           {"text": "⬇️ Download APK", "url": "https://github.com/spidertox/AntiTox-Code/releases"}],
+                           {"text": "⬇️ Download APK", "url": "https://github.com/Spidertox-Labs/Antitox-Code/releases"}],
                           [{"text": "💬 Discord", "url": "https://discord.gg/TvtxRqtPv"},
                            {"text": "📢 Telegram", "url": "https://t.me/spidertoxlabs"}],
                       ]

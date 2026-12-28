@@ -19,7 +19,7 @@ import ai.intelli.i18n.L
  * doesn't match is refused before the install screen. The packages themselves are installed like any other .agapp.
  */
 object MiniAppStore {
-    const val REPO = "spidertox/Antitox-mini-apps"
+    const val REPO = "Spidertox-Labs/Antitox-mini-apps"
     const val INDEX = "intelli-mini-apps.json"
     /** HEAD = the repository's default branch, whatever it is called. */
     const val CATALOG = "https://raw.githubusercontent.com/$REPO/HEAD/$INDEX"

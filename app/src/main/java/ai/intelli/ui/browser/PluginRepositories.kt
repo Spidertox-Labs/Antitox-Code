@@ -78,7 +78,7 @@ object PluginRepositories {
      * This is also the order they are shown in, always first, before the repositories the user added.
      */
     private val DEFAULT_REPOS = listOf(
-        "spidertox/AntiTox-Code-plugins" to "default_repo_added_spidertox_intelli"
+        "Spidertox-Labs/Antitox-Code-plugins" to "default_repo_added_spidertox_intelli"
     )
     private val NAME = "[A-Za-z0-9_.-]+"
 

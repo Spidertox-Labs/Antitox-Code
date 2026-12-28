@@ -24,7 +24,7 @@ The script:
 
 1. downloads both zips from the upstream release,
 2. verifies their SHA-256,
-3. creates the `rootfs-v2` release in `spidertox/Intelli` (as a pre-release, so it never becomes the "Latest" app release),
+3. creates the `rootfs-v2` release in `Spidertox-Labs/Antitox-Code` (as a pre-release, so it never becomes the "Latest" app release),
 4. uploads both assets with the same file names.
 
 Requirements: `gh` logged in (`gh auth login`), `curl`, `sha256sum`.

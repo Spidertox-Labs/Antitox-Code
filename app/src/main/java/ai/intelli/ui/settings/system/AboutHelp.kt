@@ -261,8 +261,8 @@ internal fun AppInformation() {
                     link(details.spidertoxLabs, "https://spidertox-labs.pages.dev/", Icons.Outlined.Language),
                     link(details.discordCommunity, stringResource(R.string.discord_invite_url), Icons.Outlined.Forum),
                     link(details.telegram, stringResource(R.string.telegram_url), Icons.AutoMirrored.Outlined.Send),
-                    link(details.githubRepository, "https://github.com/spidertox/AntiTox-Code", Icons.Outlined.Code),
-                    link(details.releaseChangelogs, "https://github.com/spidertox/AntiTox-Code/releases", Icons.Outlined.History)
+                    link(details.githubRepository, "https://github.com/Spidertox-Labs/Antitox-Code", Icons.Outlined.Code),
+                    link(details.releaseChangelogs, "https://github.com/Spidertox-Labs/Antitox-Code/releases", Icons.Outlined.History)
                 ))
             }
         }

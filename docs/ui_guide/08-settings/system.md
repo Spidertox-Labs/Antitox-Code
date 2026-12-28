@@ -21,7 +21,7 @@ Compact app mark, name, and tappable installed version (preserves `7`-tap develo
 
 | Destination | Key contents |
 | --- | --- |
-| **Updates (`UPDATES`)** | Current version/channel, manual check, **Get beta updates** + **Always get beta updates** (`BetaUpdates`), background interval validation; reads `version.json` on `spidertox/Intelli` |
+| **Updates (`UPDATES`)** | Current version/channel, manual check, **Get beta updates** + **Always get beta updates** (`BetaUpdates`), background interval validation; reads `version.json` on `Spidertox-Labs/Antitox-Code` |
 | **What's new (`CHANGELOG`)** | Single title-only link from `ABOUT_HELP`; colored summary timeline inside [ChangelogScreen.kt](../../../app/src/main/java/ai/intelli/ui/settings/ChangelogScreen.kt) |
 | **Troubleshoot (`TROUBLESHOOT`)** | Actionable findings first (setup, network, bridge, processes, agents), Cancel/Run again, privacy-redacted export |
 | **App information (`ABOUT`)** | Version, package ID, build/variant, bridge compatibility, device/API/ABI, **PostHog analytics opt-out toggle**, official links: **SpiderTox Labs** (`https://spidertox-labs.pages.dev/`), **Discord** (`https://discord.gg/TvtxRqtPv`), **Telegram** (`https://t.me/spidertoxlabs`) |

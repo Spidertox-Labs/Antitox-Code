@@ -24,7 +24,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 PIN="$ROOT/netcap/release.json"
 OUT="$HERE/out"
-REPO="${NETCAP_REPO:-spidertox/Intelli}"
+REPO="${NETCAP_REPO:-Spidertox-Labs/Antitox-Code}"
 ARCHES=(arm64 amd64)
 
 VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$PIN")"

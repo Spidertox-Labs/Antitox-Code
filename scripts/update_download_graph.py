@@ -8,7 +8,7 @@ release asset; each bar counts APK downloads across all builds
 import json, os, re, urllib.request
 from collections import OrderedDict
 
-REPO = os.environ.get("GITHUB_REPOSITORY", "spidertox/Intelli")
+REPO = os.environ.get("GITHUB_REPOSITORY", "Spidertox-Labs/Antitox-Code")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def fetch_releases():

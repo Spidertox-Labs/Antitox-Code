@@ -13,7 +13,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 class PublishedUpdatesTest {
-    private val feedUrl = "https://raw.githubusercontent.com/spidertox/Intelli/main/published.json"
+    private val feedUrl = "https://raw.githubusercontent.com/Spidertox-Labs/Antitox-Code/main/published.json"
     private val digest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
     private val requests = mutableListOf<String>()
 
@@ -41,7 +41,7 @@ class PublishedUpdatesTest {
             requests += url
             val (code, body) = when (url) {
                 feedUrl -> status to content
-                "https://api.github.com/repos/spidertox/Intelli/releases/tags/v0.9.0" ->
+                "https://api.github.com/repos/Spidertox-Labs/Antitox-Code/releases/tags/v0.9.0" ->
                     200 to checkNotNull(sameTag) { "Unexpected same-tag request" }
                 else -> error("Unexpected URL: $url")
             }
@@ -58,7 +58,7 @@ class PublishedUpdatesTest {
             assertEquals(10, result.versionCode)
             assertFalse(result.isCritical)
             assertEquals(listOf("Notes for 1.0.0"), result.changelog)
-            assertEquals("https://github.com/spidertox/Intelli/releases/download/v1.0.0/Intelli-v1.0.0$suffix.apk", result.apk!!.url)
+            assertEquals("https://github.com/Spidertox-Labs/Antitox-Code/releases/download/v1.0.0/Intelli-v1.0.0$suffix.apk", result.apk!!.url)
             assertEquals(3L, result.apk!!.size)
             assertEquals(digest, result.apk!!.sha256)
         }

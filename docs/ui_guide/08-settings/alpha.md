@@ -25,7 +25,7 @@ Files: [AppearancePage.kt](../../../app/src/main/java/ai/intelli/ui/settings/app
 
 Files: [PetDestination.kt](../../../app/src/main/java/ai/intelli/ui/settings/appearance/PetDestination.kt), `PetCollection.kt`, `PetDetails.kt`, `AddPetPage.kt`, [PetStoreScreen.kt](../../../app/src/main/java/ai/intelli/ui/settings/appearance/PetStoreScreen.kt), `PetBehavior.kt`, `SettingsPetSample.kt`.
 
-- `PETS`: compact current-pet card (`Show pet`, conditional `Show now`, `Customize`) + two title-only cards (`My pets` / `Add a pet` / `Pet store`, and `Behavior` / `Outside the app` / `Power`). Default pet store points to `spidertox/Intelli-pets`.
+- `PETS`: compact current-pet card (`Show pet`, conditional `Show now`, `Customize`) + two title-only cards (`My pets` / `Add a pet` / `Pet store`, and `Behavior` / `Outside the app` / `Power`). Default pet store points to `Spidertox-Labs/Antitox-Code-pets`.
 - `MY_PETS` & `PET_EDIT`: unified thumbnails, selected check, `Try action` buttons (`speech`/`tap`/`work`/`mood`), pack look & state-animation mappings, export, confirmed delete.
 - `PET_ADD`: `Import pack`, `Create with AI` (draft only on explicit **Start chat**), `Pet store`.
 - `PET_STORE`: `All`/`Installed`/`Updates`, source filter, Sources sheet, lazy thumbnails, offline local access preserved.

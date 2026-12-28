@@ -17,14 +17,14 @@ import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 /*
- * The Pet Store: pets published in GitHub repositories (spidertox/AntiTox-Code-pets built in, plus any the user adds by
+ * The Pet Store: pets published in GitHub repositories (Spidertox-Labs/Antitox-Code-pets built in, plus any the user adds by
  * link). Each repository has an index.json (tools/build.py in AntiTox-Code-pets writes it) listing every pet with its store
  * picture and its zip; downloads are pinned to the commit that holds them and checked against their SHA-256, then go
  * through the normal pack import. A pet shows Update when the store's zip differs from the one installed from it.
  * Lists are fetched only when the store opens (or Refresh), and kept for offline viewing.
  */
 object PetStore {
-    const val DEFAULT_REPO = "spidertox/AntiTox-Code-pets"
+    const val DEFAULT_REPO = "Spidertox-Labs/Antitox-Code-pets"
     private const val INDEX_FORMAT = "intelli-pet-index"
     private const val MAX_INDEX = 4L * 1024 * 1024
     private val COMMIT = Regex("^[0-9a-f]{40}$")

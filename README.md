@@ -12,7 +12,7 @@ Chat with coding agents, edit projects, run real Linux commands and preview live
 
 <br>
 
-[![Latest release](https://img.shields.io/github/v/release/spidertox/AntiTox-Code?label=Release&color=B6FF3B&style=flat-square&logo=github&logoColor=black)](https://github.com/spidertox/AntiTox-Code/releases)
+[![Latest release](https://img.shields.io/github/v/release/Spidertox-Labs/Antitox-Code?label=Release&color=B6FF3B&style=flat-square&logo=github&logoColor=black)](https://github.com/Spidertox-Labs/Antitox-Code/releases)
 [![Android](https://img.shields.io/badge/Android-ARM64-3DDC84?style=flat-square&logo=android&logoColor=white)](#download)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://developer.android.com/jetpack/compose)
 [![Go bridge](https://img.shields.io/badge/Bridge-Go-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev)
@@ -20,7 +20,7 @@ Chat with coding agents, edit projects, run real Linux commands and preview live
 
 <br>
 
-[**Download APK**](https://github.com/spidertox/AntiTox-Code/releases) &nbsp;•&nbsp;
+[**Download APK**](https://github.com/Spidertox-Labs/Antitox-Code/releases) &nbsp;•&nbsp;
 [**▶ Watch promo**](https://youtu.be/Wo-0vRtxyv0) &nbsp;•&nbsp;
 [**Website**](https://antitox-code.pages.dev/) &nbsp;•&nbsp;
 [**Quickstart**](#quickstart) &nbsp;•&nbsp;
@@ -47,7 +47,7 @@ Chat with coding agents, edit projects, run real Linux commands and preview live
 
 > [!NOTE]
 > **Intelli AI is now AntiTox Code.**
-> This is the exact same app and repository (`spidertox/Intelli` → `spidertox/AntiTox-Code`). The Android package name stays **`ai.intelli`**, so existing installs, chats, backups, and companion repos continue working seamlessly.
+> This is the exact same app and repository (`spidertox/Intelli` → `Spidertox-Labs/Antitox-Code`). The Android package name stays **`ai.intelli`**, so existing installs, chats, backups, and companion repos continue working seamlessly.
 
 > [!IMPORTANT]
 > **AntiTox Code's package name is `ai.intelli`** (from v2.0.0). The old `com.termux` build (last version v1.2.1) keeps working but gets no more updates, and the new app installs next to it. Moving your setup across takes one backup — see [Migrating from the old build](#migrating-from-the-old-build).
@@ -58,7 +58,7 @@ Chat with coding agents, edit projects, run real Linux commands and preview live
 
 <div align="center">
 
-<a href="https://github.com/spidertox/AntiTox-Code/releases">
+<a href="https://github.com/Spidertox-Labs/Antitox-Code/releases">
   <img src="https://img.shields.io/badge/Download-Latest_APK-B6FF3B?style=for-the-badge&logo=android&logoColor=black" alt="Download Latest APK">
 </a>
 
@@ -132,7 +132,7 @@ AntiTox Code *(formerly Intelli)* unites a native **Jetpack Compose UI** with a 
     </td>
     <td width="50%" valign="top">
       <h3>Connect to PC and Server Mode</h3>
-      <p>Pair with <a href="https://github.com/spidertox/Antitox-vscode-extension">AntiTox Code for VS Code</a> and the same chats live on phone and PC. Or run the bridge and agents on your own VPS and keep the phone light — see <a href="#server-mode">Server mode</a>.</p>
+      <p>Pair with <a href="https://github.com/Spidertox-Labs/Antitox-vscode-extension">AntiTox Code for VS Code</a> and the same chats live on phone and PC. Or run the bridge and agents on your own VPS and keep the phone light — see <a href="#server-mode">Server mode</a>.</p>
     </td>
   </tr>
 </table>
@@ -168,7 +168,7 @@ Get up and running in three steps:
 
 ### 1. Download and Install
 
-Download the latest APK from [GitHub Releases](https://github.com/spidertox/AntiTox-Code/releases) and install it. There is one app, package name `ai.intelli`; it does not need the Termux app and can be installed next to it.
+Download the latest APK from [GitHub Releases](https://github.com/Spidertox-Labs/Antitox-Code/releases) and install it. There is one app, package name `ai.intelli`; it does not need the Termux app and can be installed next to it.
 
 <details>
 <summary><b>"App not installed" / "package appears to be invalid"?</b></summary>
@@ -247,9 +247,9 @@ On a rooted phone (Magisk, KernelSU or APatch), the agents and terminal can run 
 <details>
 <summary><b>Termux compatibility, X11 desktop and companion apps</b></summary>
 
-Packages, `apt`/`pkg`, the shell and almost everything else work as in Termux, and the common Termux:API commands (`termux-toast`, `termux-clipboard-get`, `termux-notification`, `termux-battery-status`, and more) are built in. For advanced hardware APIs, install Intelli's signed companion app: **[Intelli Termux:API Companion](https://github.com/spidertox/Termux-api/releases)** — it must be Intelli's build for `ai.intelli`, because it shares Intelli's Linux user (`sharedUserId ai.intelli`).
+Packages, `apt`/`pkg`, the shell and almost everything else work as in Termux, and the common Termux:API commands (`termux-toast`, `termux-clipboard-get`, `termux-notification`, `termux-battery-status`, and more) are built in. For advanced hardware APIs, install Intelli's signed companion app: **[Intelli Termux:API Companion](https://github.com/Spidertox-Labs/Termux-api/releases)** — it must be Intelli's build for `ai.intelli`, because it shares Intelli's Linux user (`sharedUserId ai.intelli`).
 
-Intelli can also run a Linux desktop (XFCE or LXQt) through its own build of Termux:X11: **Settings → Termux Support → X11 Desktop**, or by hand from the [Intelli Termux:X11 releases](https://github.com/spidertox/Termux-x12/releases/latest).
+Intelli can also run a Linux desktop (XFCE or LXQt) through its own build of Termux:X11: **Settings → Termux Support → X11 Desktop**, or by hand from the [Intelli Termux:X11 releases](https://github.com/Spidertox-Labs/Termux-x12/releases/latest).
 
 **How it works without being `com.termux`:** Termux packages are compiled for the fixed path `/data/data/com.termux/files/usr`. Instead of faking that path with proot (which slows down every program), Intelli rewrites `com.termux` to `ai.intelli` in each package as it installs — both names are 10 characters, so binaries keep their layout and everything runs at full native speed from the official Termux repositories.
 
@@ -261,7 +261,7 @@ Intelli can also run a Linux desktop (XFCE or LXQt) through its own build of Ter
 <summary><b>Notes, languages, backups and updates</b></summary>
 
 - Notes and to-do lists inside the app and in the floating bubble; agents can read and update them through the Notes MCP.
-- Every text in the app can be translated. The app ships only English; other languages are community-made and downloaded in **Settings → Language → Get more languages** from [Antitox Languages](https://github.com/spidertox/Antitox-languages).
+- Every text in the app can be translated. The app ships only English; other languages are community-made and downloaded in **Settings → Language → Get more languages** from [Antitox Languages](https://github.com/Spidertox-Labs/Antitox-languages).
 - Back up and restore the Linux rootfs, projects and chat history to phone storage, with an optional uninstall shield and a guard against **Clear data**.
 - In-app update checks, APK updates, and diagnostics: a network inspector, live stream counts and daemon logs.
 
@@ -310,10 +310,10 @@ The full step-by-step guide — both connection modes compared, ready-to-paste n
 Android treats `ai.intelli` as a different app from the old `com.termux` build, so your files do not move over by themselves:
 
 1. In the old app, open **Settings → Backups & Restore → Back up environment**. Tick *Include SSH keys and sign-ins* to keep your logins (never share that file with anyone). The backup is saved to `Download/Intelli/backups`.
-2. Install `ai.intelli` from [Releases](https://github.com/spidertox/AntiTox-Code/releases) (v2.0.0 or newer). On its setup screen, choose **From a ZIP file** and pick that backup — every `com.termux` path is rewritten for `ai.intelli` while it restores.
+2. Install `ai.intelli` from [Releases](https://github.com/Spidertox-Labs/Antitox-Code/releases) (v2.0.0 or newer). On its setup screen, choose **From a ZIP file** and pick that backup — every `com.termux` path is rewritten for `ai.intelli` while it restores.
 3. Once everything works, uninstall the old app, and delete the backup if it has your sign-ins.
 
-The new app is brand new: a few packages, the Linux desktop (X11) and some `termux-*` commands are still being tested. If something breaks, please [open an issue](https://github.com/spidertox/AntiTox-Code/issues).
+The new app is brand new: a few packages, the Linux desktop (X11) and some `termux-*` commands are still being tested. If something breaks, please [open an issue](https://github.com/Spidertox-Labs/Antitox-Code/issues).
 
 <br>
 
@@ -322,7 +322,7 @@ The new app is brand new: a few packages, the Linux desktop (X11) and some `term
 **Requirements:** JDK 17+, Android SDK (API 35, Build Tools 35+) and Go 1.23+ for the bridge.
 
 ```bash
-git clone https://github.com/spidertox/AntiTox-Code.git
+git clone https://github.com/Spidertox-Labs/Antitox-Code.git
 cd AntiTox-Code
 
 # Build the termux variant
@@ -364,11 +364,11 @@ AntiTox Code *(formerly Intelli)* comes in parts that link to each other:
 
 | Project | What it is | Repository |
 | :--- | :--- | :--- |
-| **AntiTox Code** *(formerly Intelli)* | The coding agents, a Linux terminal, an editor and a browser on your phone. With **Connect to PC** it also uses the agents of a PC that runs AntiTox Code for VS Code. | [spidertox/AntiTox-Code](https://github.com/spidertox/AntiTox-Code) |
-| **AntiTox Code for VS Code** | The same agents and chat in a VS Code sidebar. Its **Connect phone** lets the app on your phone use them. | [spidertox/Antitox-vscode-extension](https://github.com/spidertox/Antitox-vscode-extension) · install: [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=spidertox.intelli-vscode-extension), [Open VSX](https://open-vsx.org/extension/spidertox/intelli-vscode-extension) |
-| **Antitox Browser Bridge** (Chrome extension) | Lets agents in AntiTox Code for VS Code use your real Chrome. Not needed by the Android app, which has its own browser. | [spidertox/Antitox-browser-extension](https://github.com/spidertox/Antitox-browser-extension) · not in the Chrome Web Store yet: installed with *Load unpacked* from AntiTox Code for VS Code |
-| **Antitox Languages** | The app's translations, made by the people who use it and downloaded from **Settings → Language → Get more languages** (the app ships only English). | [spidertox/Antitox-languages](https://github.com/spidertox/Antitox-languages) |
-| **Antitox mini apps** | The official mini apps (Habits, Pocket Notes, Sky, Gallery, Focus, Dev Toolbox, Explorer, Showcase), installed from **Mini Apps → Get apps**, plus the guide to building and publishing your own. These are for showcase only, not for use, and will be removed in future. | [spidertox/Antitox-mini-apps](https://github.com/spidertox/Antitox-mini-apps) |
+| **AntiTox Code** *(formerly Intelli)* | The coding agents, a Linux terminal, an editor and a browser on your phone. With **Connect to PC** it also uses the agents of a PC that runs AntiTox Code for VS Code. | [Spidertox-Labs/Antitox-Code](https://github.com/Spidertox-Labs/Antitox-Code) |
+| **AntiTox Code for VS Code** | The same agents and chat in a VS Code sidebar. Its **Connect phone** lets the app on your phone use them. | [Spidertox-Labs/Antitox-vscode-extension](https://github.com/Spidertox-Labs/Antitox-vscode-extension) · install: [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=spidertox.intelli-vscode-extension), [Open VSX](https://open-vsx.org/extension/spidertox/intelli-vscode-extension) |
+| **Antitox Browser Bridge** (Chrome extension) | Lets agents in AntiTox Code for VS Code use your real Chrome. Not needed by the Android app, which has its own browser. | [Spidertox-Labs/Antitox-browser-extension](https://github.com/Spidertox-Labs/Antitox-browser-extension) · not in the Chrome Web Store yet: installed with *Load unpacked* from AntiTox Code for VS Code |
+| **Antitox Languages** | The app's translations, made by the people who use it and downloaded from **Settings → Language → Get more languages** (the app ships only English). | [Spidertox-Labs/Antitox-languages](https://github.com/Spidertox-Labs/Antitox-languages) |
+| **Antitox mini apps** | The official mini apps (Habits, Pocket Notes, Sky, Gallery, Focus, Dev Toolbox, Explorer, Showcase), installed from **Mini Apps → Get apps**, plus the guide to building and publishing your own. These are for showcase only, not for use, and will be removed in future. | [Spidertox-Labs/Antitox-mini-apps](https://github.com/Spidertox-Labs/Antitox-mini-apps) |
 
 **Other similar apps:** AntiTox Code not the right fit? [**Mobile Harness**](https://github.com/techjarves/Mobile-Harness) runs Claude Code, DeepSeek and Antigravity agents in an Ubuntu (PRoot) workspace, and [**AndroidHarness**](https://github.com/Sanuu7/AndroidHarness) is a native app with its own coding agent, free built-in models and offline models.
 
@@ -376,9 +376,9 @@ AntiTox Code *(formerly Intelli)* comes in parts that link to each other:
 
 ## Community
 
-Issues, ideas and pull requests are welcome. **Translations** go to [Antitox Languages](https://github.com/spidertox/Antitox-languages). For help or bug reports, open a thread in [GitHub Issues](https://github.com/spidertox/AntiTox-Code/issues), join the [Discord](https://discord.gg/TvtxRqtPv), or hear about new releases first on [Telegram](https://t.me/spidertoxlabs).
+Issues, ideas and pull requests are welcome. **Translations** go to [Antitox Languages](https://github.com/Spidertox-Labs/Antitox-languages). For help or bug reports, open a thread in [GitHub Issues](https://github.com/Spidertox-Labs/Antitox-Code/issues), join the [Discord](https://discord.gg/TvtxRqtPv), or hear about new releases first on [Telegram](https://t.me/spidertoxlabs).
 
-**Docs and guides:** the user guide lives on the [website](https://antitox-code.pages.dev/) — how to install and set up AntiTox Code (formerly Intelli), every screen and setting, the agents, MCP, plugins, mini apps, how-to guides and troubleshooting. Its source is [spidertox/AntiTox-Code-website](https://github.com/spidertox/AntiTox-Code-website), and every docs page has an **Edit this page on GitHub** link. There is also a [promo page](https://antitox-code.pages.dev/promo), a [Dev.to story](https://dev.to/spidertox/how-i-built-a-mobile-workspace-to-run-claude-code-and-ai-agents-on-android-4p14) about building Intelli / AntiTox Code, the [Plugin SDK](extension_docs/README.md) and the [User Guide](user_docs/README.md).
+**Docs and guides:** the user guide lives on the [website](https://antitox-code.pages.dev/) — how to install and set up AntiTox Code (formerly Intelli), every screen and setting, the agents, MCP, plugins, mini apps, how-to guides and troubleshooting. Its source is [Spidertox-Labs/Antitox-Code-website](https://github.com/Spidertox-Labs/Antitox-Code-website), and every docs page has an **Edit this page on GitHub** link. There is also a [promo page](https://antitox-code.pages.dev/promo), a [Dev.to story](https://dev.to/spidertox/how-i-built-a-mobile-workspace-to-run-claude-code-and-ai-agents-on-android-4p14) about building Intelli / AntiTox Code, the [Plugin SDK](extension_docs/README.md) and the [User Guide](user_docs/README.md).
 
 <details>
 <summary><b>Analytics</b></summary>
@@ -414,4 +414,4 @@ AntiTox Code is free software, provided as is, without warranty, as described in
 
 ## License
 
-Copyright (C) 2026–2027 [SpiderTox Labs](https://spidertox-labs.pages.dev/) ([GitHub](https://github.com/spidertox/spidertox-labs)) · spidertox. Licensed under the [GNU General Public License v3.0](LICENSE) or any later version.
+Copyright (C) 2026–2027 [SpiderTox Labs](https://spidertox-labs.pages.dev/) ([GitHub](https://github.com/Spidertox-Labs/spidertox-labs)) · spidertox. Licensed under the [GNU General Public License v3.0](LICENSE) or any later version.

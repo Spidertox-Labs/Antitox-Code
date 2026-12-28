@@ -822,7 +822,7 @@ object LocalEnvironmentManager {
 
     private fun resolveBootstrapUrls(arch: String): List<String> {
         val urls = mutableListOf<String>()
-        val repos = listOf("spidertox/Termux-botstrap", "termux/termux-packages")
+        val repos = listOf("Spidertox-Labs/Termux-botstrap", "termux/termux-packages")
         val targetAsset = "bootstrap-$arch.zip"
 
         // 1. Query GitHub API for latest release assets (Intelli bootstrap mirror first, then Termux upstream)
