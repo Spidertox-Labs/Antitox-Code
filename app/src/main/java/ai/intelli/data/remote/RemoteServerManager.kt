@@ -686,7 +686,7 @@ object RemoteServerManager {
                 LocalServerManager.publishRemoteStatus(LocalServerStatus.Running())
             } else {
                 LocalServerManager.publishRemoteStatus(LocalServerStatus.Error(
-                    "Connected to ${pc.pcName}, but Intelli's bridge is not running there. Open VS Code with Intelli on the PC " +
+                    "Connected to ${pc.pcName}, but Antitox Code's bridge is not running there. Open VS Code with Antitox Code on the PC " +
                         "(if it was stopped, press ▶ in its side bar), then tap Retry."
                 ))
             }

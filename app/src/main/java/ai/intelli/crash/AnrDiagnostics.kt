@@ -59,7 +59,7 @@ object AnrDiagnostics {
 
         val timeText = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date(latest.timestamp))
         val report = buildString {
-            appendLine("Intelli ANR report")
+            appendLine("Antitox Code ANR report")
             appendLine("Time: $timeText")
             appendLine("App: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) ${BuildConfig.APPLICATION_ID}")
             appendLine("Process: ${latest.processName} (pid ${latest.pid}, importance ${latest.importance})")

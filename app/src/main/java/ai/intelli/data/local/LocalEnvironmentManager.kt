@@ -387,11 +387,11 @@ object LocalEnvironmentManager {
                 |    done
                 |fi
                 |if [ -z "${'$'}TARGET" ]; then
-                |    echo "Claude Code is not installed. Install it in Intelli: Settings > Claude Code > Account & CLI." >&2
+                |    echo "Claude Code is not installed. Install it in Antitox Code: Settings > Claude Code > Account & CLI." >&2
                 |    exit 127
                 |fi
                 |if [ ! -x "${'$'}LOADER" ]; then
-                |    echo "The glibc runtime is missing (${'$'}LOADER). Reopen Intelli to restore it." >&2
+                |    echo "The glibc runtime is missing (${'$'}LOADER). Reopen Antitox Code to restore it." >&2
                 |    exit 127
                 |fi
                 |# termux-exec is a bionic library: it must not be preloaded into the glibc process
@@ -470,11 +470,11 @@ object LocalEnvironmentManager {
                 |GLIBC_LIB="$prefix/glibc/lib"
                 |LOADER="${'$'}GLIBC_LIB/$GLIBC_LOADER"
                 |if [ ! -f "${'$'}TARGET" ]; then
-                |    echo "OpenCode is not installed. Install it in Intelli: Settings > OpenCode." >&2
+                |    echo "OpenCode is not installed. Install it in Antitox Code: Settings > OpenCode." >&2
                 |    exit 127
                 |fi
                 |if [ ! -x "${'$'}LOADER" ]; then
-                |    echo "The glibc runtime is missing (${'$'}LOADER). Reopen Intelli to restore it." >&2
+                |    echo "The glibc runtime is missing (${'$'}LOADER). Reopen Antitox Code to restore it." >&2
                 |    exit 127
                 |fi
                 |# termux-exec is a bionic library: it must not be preloaded into the glibc process
@@ -666,7 +666,7 @@ object LocalEnvironmentManager {
                 |exec '$prefix/libexec/termux-api.distrib' "${'$'}@"
                 |""" else """
                 |# Mode: Intelli's Termux:API app, which isn't installed (the app checks when it writes this file).
-                |echo "termux-api: Intelli's Termux:API app ($apiApp) isn't installed. Install it, or choose Built-in in $settings." >&2
+                |echo "termux-api: Antitox Code's Termux:API app ($apiApp) isn't installed. Install it, or choose Built-in in $settings." >&2
                 |exit 1
                 |"""
             return header + "\n" + route.trimMargin() + "\n"
@@ -677,7 +677,7 @@ object LocalEnvironmentManager {
             |case "${'$'}METHOD" in
             |    $builtin) ;;
             |    *)
-            |        echo "termux-api: ${'$'}METHOD isn't built into Intelli. Install Intelli's Termux:API app and choose it in $settings." >&2
+            |        echo "termux-api: ${'$'}METHOD isn't built into Antitox Code. Install Antitox Code's Termux:API app and choose it in $settings." >&2
             |        exit 1
             |        ;;
             |esac
@@ -1652,7 +1652,7 @@ object LocalEnvironmentManager {
         // Coming from the chroot: its bridge outlives the app, so it is stopped (and its terminals closed) first
         val wasChroot = authPreferences.isChrootModeSync()
         if (wasChroot) {
-            log("Stopping the Ubuntu chroot's bridge: the agents move to Intelli's built-in environment…")
+            log("Stopping the Ubuntu chroot's bridge: the agents move to Antitox Code's built-in environment…")
             runCatching { LocalServerManager.stopServerCompletely() }
             runCatching { ai.intelli.data.local.chroot.ChrootManager.stopBridge(appContext) }
             runCatching { LocalTerminalManager.closeAll() }

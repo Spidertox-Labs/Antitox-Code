@@ -126,14 +126,14 @@ class CrashActivity : SafeComponentActivity() {
     }
 
     private fun copy(text: String): Boolean =
-        ai.intelli.data.clipboard.SafeClipboard.copy(this, "Intelli crash report", text)
+        ai.intelli.data.clipboard.SafeClipboard.copy(this, "Antitox Code crash report", text)
 
     private fun share(text: String) {
         runCatching {
             startActivity(
                 Intent.createChooser(
                     Intent(Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(Intent.EXTRA_SUBJECT, "Intelli crash report")
+                        .putExtra(Intent.EXTRA_SUBJECT, "Antitox Code crash report")
                         .putExtra(Intent.EXTRA_TEXT, text),
                     L.crash.activity.shareCrashReport
                 )

@@ -144,13 +144,13 @@ fun TerminalLauncherOnboardingDialog(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     ai.intelli.ui.components.AppIconImage(
-                                        contentDescription = "Intelli AI",
+                                        contentDescription = "Antitox Code",
                                         modifier = Modifier.matchParentSize()
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "Intelli AI",
+                                    text = "Antitox Code",
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.onSurface

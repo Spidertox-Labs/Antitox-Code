@@ -123,7 +123,7 @@ fun repoSetupPrompt(source: String, agent: AgentKind, kind: RepoSetupKind): Stri
         AgentKind.ACP -> listOf("Check the ACP agent's documentation for plugin or extension support.")
         AgentKind.LOCAL -> listOf("Skip plugins: the on-device chat has none.")
         AgentKind.DSH -> listOf(
-            "DeepSeek Harness plugins are npm packages installed in Intelli (Settings → DeepSeek Harness → Plugins); it can't load Claude Code, Codex or Antigravity plugin bundles: install their skills and MCP servers separately instead."
+            "DeepSeek Harness plugins are npm packages installed in Antitox Code (Settings → DeepSeek Harness → Plugins); it can't load Claude Code, Codex or Antigravity plugin bundles: install their skills and MCP servers separately instead."
         )
     }
     val mcp = when (agent) {
@@ -133,7 +133,7 @@ fun repoSetupPrompt(source: String, agent: AgentKind, kind: RepoSetupKind): Stri
         AgentKind.OPENCODE -> "`opencode mcp add --global <name> -- <command> [args]`, or `opencode mcp add --global <name> --url <url>`; check with `opencode mcp list`"
         AgentKind.ACP -> "configure MCP servers according to the ACP CLI profile's settings"
         AgentKind.LOCAL -> "skip MCP servers: the on-device chat has no tools"
-        AgentKind.DSH -> "don't add MCP servers yourself: tell the user to add them in Intelli (Settings → DeepSeek Harness → MCP servers), with the command or URL to use"
+        AgentKind.DSH -> "don't add MCP servers yourself: tell the user to add them in Antitox Code (Settings → DeepSeek Harness → MCP servers), with the command or URL to use"
     }
     return buildString {
         appendLine("Set up this GitHub repository for ${name}: ${url}")
@@ -258,7 +258,7 @@ fun SetupWithAiDialog(source: String, agent: AgentKind, reason: String?, initial
     }
 }
 
-private fun copyText(context: Context, text: String): Boolean = SafeClipboard.copy(context, "Intelli setup prompt", text)
+private fun copyText(context: Context, text: String): Boolean = SafeClipboard.copy(context, "Antitox Code setup prompt", text)
 
 /** A small "Set up with AI" link under an error, to open [SetupWithAiDialog] again. */
 @Composable

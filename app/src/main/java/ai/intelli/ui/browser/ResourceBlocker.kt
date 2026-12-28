@@ -100,6 +100,6 @@ object ResourceBlocker {
     }
 
     private fun blocked() = WebResourceResponse(
-        "text/plain", "utf-8", 204, "Blocked by Intelli", mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(ByteArray(0))
+        "text/plain", "utf-8", 204, "Blocked by Antitox Code", mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(ByteArray(0))
     )
 }

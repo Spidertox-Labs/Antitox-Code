@@ -96,7 +96,7 @@ object DeviceAccess {
         }
     }
 
-    const val ADB_NOT_READY = "ADB is not connected. Ask the user to open Intelli → Settings → ADB Connect and connect " +
+    const val ADB_NOT_READY = "ADB is not connected. Ask the user to open Antitox Code → Settings → ADB Connect and connect " +
         "(pair once, with Wireless debugging on), or to pick Shizuku or Root there."
 
     /** A short description of what the picked mode is, for status output. */
@@ -310,7 +310,7 @@ object DeviceAccess {
     fun serveExit(query: String, out: OutputStream) {
         val id = query.split('&').firstOrNull { it.startsWith("id=") }?.removePrefix("id=").orEmpty()
         val status = exits.remove(id)?.second
-        if (status == null) plain(out, 404, "unknown run (Intelli may have restarted)") else plain(out, 200, status)
+        if (status == null) plain(out, 404, "unknown run (Antitox Code may have restarted)") else plain(out, 200, status)
     }
 
     private fun decode(b64: String?): String? =
@@ -410,12 +410,12 @@ object DeviceAccess {
             |MODE=${mode.key}
             |CONF="${d}HOME/.config/intelli/device-access"
             |if [ ! -r "${d}CONF" ]; then
-            |    echo "${d}NAME: ${d}CONF is missing. Open Intelli once (it writes this file), then try again." >&2
+            |    echo "${d}NAME: ${d}CONF is missing. Open Antitox Code once (it writes this file), then try again." >&2
             |    exit 1
             |fi
             |. "${d}CONF"
             |if [ -z "${d}PORT" ] || [ -z "${d}TOKEN" ]; then
-            |    echo "${d}NAME: ${d}CONF is incomplete. Open Intelli once, then try again." >&2
+            |    echo "${d}NAME: ${d}CONF is incomplete. Open Antitox Code once, then try again." >&2
             |    exit 1
             |fi
             |if ! command -v curl >/dev/null 2>&1; then
@@ -461,7 +461,7 @@ object DeviceAccess {
             |        "http://127.0.0.1:${d}PORT/api/device/exec"
             |    local rc=${d}?
             |    if [ ${d}rc -eq 7 ]; then
-            |        echo "${d}NAME: can't reach Intelli on port ${d}PORT. Is Intelli running?" >&2
+            |        echo "${d}NAME: can't reach Antitox Code on port ${d}PORT. Is Antitox Code running?" >&2
             |        return 1
             |    fi
             |    local status
@@ -469,7 +469,7 @@ object DeviceAccess {
             |    local code="${d}{status%%${d}'\n'*}"
             |    if [ "${d}status" != "${d}code" ]; then echo "${d}NAME: ${d}{status#*${d}'\n'}" >&2; fi
             |    case "${d}code" in
-            |        ''|*[!0-9]*) [ -z "${d}status" ] && echo "${d}NAME: no exit code from Intelli (curl exit ${d}rc)" >&2; return 1 ;;
+            |        ''|*[!0-9]*) [ -z "${d}status" ] && echo "${d}NAME: no exit code from Antitox Code (curl exit ${d}rc)" >&2; return 1 ;;
             |    esac
             |    return "${d}code"
             |}

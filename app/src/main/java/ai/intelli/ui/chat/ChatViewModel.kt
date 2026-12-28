@@ -1017,7 +1017,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             prepareContextSend(destination, content, attachments, delivery, prepare = {
                 IntelliGuide.prepare(getApplication(), question, cloud)
             }) { guide ->
-                val typed = PromptExpansion.withGuide(content, "Active Intelli agent: ${destination.agent.label()}.\n$guide")
+                val typed = PromptExpansion.withGuide(content, "Active Antitox Code agent: ${destination.agent.label()}.\n$guide")
                 withSendAttachments(attachments, delivery) {
                     sendExpanded(content, typed, attachments, delivery, destination, pendingHandoff)
                 }

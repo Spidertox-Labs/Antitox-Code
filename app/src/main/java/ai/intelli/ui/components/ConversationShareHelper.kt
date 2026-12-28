@@ -121,8 +121,8 @@ object ConversationShareHelper {
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "application/octet-stream"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "$title (Intelli Trajectory)")
-                putExtra(Intent.EXTRA_TEXT, "Intelli Chat Trajectory: $title")
+                putExtra(Intent.EXTRA_SUBJECT, "$title (Antitox Code Trajectory)")
+                putExtra(Intent.EXTRA_TEXT, "Antitox Code Chat Trajectory: $title")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
