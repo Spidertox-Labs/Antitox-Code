@@ -1354,6 +1354,10 @@ class MainActivity : ComponentActivity() {
                     }
                     }
                     ai.intelli.ui.vscreen.VScreenOverlay()
+                    ai.intelli.ui.components.NewYear2027Host(
+                        isSetupDone = setupDone,
+                        isBlocked = showPermissionsDialog || setupUpdateOpen || (pendingUpdateInfo?.isRequired == true)
+                    )
                 }
             }
             }
