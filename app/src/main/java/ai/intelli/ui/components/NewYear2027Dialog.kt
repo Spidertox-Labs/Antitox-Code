@@ -1,12 +1,19 @@
 package ai.intelli.ui.components
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -14,6 +21,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,25 +35,36 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,9 +75,11 @@ import androidx.compose.ui.window.DialogProperties
 import ai.intelli.BuildConfig
 import ai.intelli.telemetry.IntelliTelemetry
 import java.util.Calendar
+import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
+import kotlinx.coroutines.launch
 
 /** Pure gating rules for the one-time 2027 greeting popup (easy to unit test without Android). */
 internal object NewYear2027Policy {
@@ -90,9 +111,42 @@ private data class ConfettiPiece(
     val sizeDp: Float,
     val rotation: Float,
     val spin: Float,
+    val swayPhase: Float,
     val color: Color,
-    val isCircle: Boolean
+    val shapeKind: Int
 )
+
+private data class StarDot(
+    val xFrac: Float,
+    val yFrac: Float,
+    val radiusDp: Float,
+    val phase: Double,
+    val color: Color,
+    val sparkle: Boolean
+)
+
+private fun areAnimationsEnabled(context: Context): Boolean = runCatching {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        ValueAnimator.areAnimatorsEnabled()
+    } else {
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f
+        ) > 0f
+    }
+}.getOrDefault(true)
+
+private fun slotProgress(master: Float, start: Float, span: Float): Float {
+    val raw = ((master - start) / span).coerceIn(0f, 1f)
+    return FastOutSlowInEasing.transform(raw)
+}
+
+private fun Modifier.staggeredReveal(progress: Float, offsetPx: Float): Modifier =
+    this.graphicsLayer {
+        this.alpha = progress
+        this.translationY = (1f - progress) * offsetPx
+    }
 
 /**
  * Shows the one-time Happy New Year 2027 celebration popup:
@@ -165,9 +219,45 @@ private fun NewYear2027Dialog(
     isNewDownload: Boolean,
     onDismiss: () -> Unit
 ) {
-    val scale = remember { Animatable(0.9f) }
-    val alpha = remember { Animatable(0f) }
-    val confettiProgress = remember { Animatable(0f) }
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val animationsEnabled = remember(context) { areAnimationsEnabled(context) }
+
+    val scale = remember { Animatable(if (animationsEnabled) 0.9f else 1f) }
+    val alpha = remember { Animatable(if (animationsEnabled) 0f else 1f) }
+    val reveal = remember { Animatable(if (animationsEnabled) 0f else 1f) }
+    val confettiProgress = remember { Animatable(if (animationsEnabled) 0f else 1f) }
+    var confettiKey by remember { mutableIntStateOf(0) }
+    var isDismissing by remember { mutableStateOf(false) }
+
+    val ambientPhase: Float
+    val shimmerPhase: Float
+    if (animationsEnabled) {
+        val infinite = rememberInfiniteTransition(label = "ny2027_ambient")
+        ambientPhase = infinite.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 4800, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "ny2027_stars"
+        ).value
+        shimmerPhase = infinite.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 3200, delayMillis = 500, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "ny2027_shimmer"
+        ).value
+    } else {
+        ambientPhase = 0f
+        shimmerPhase = -1f
+    }
 
     val confettiColors = remember {
         listOf(
@@ -181,36 +271,117 @@ private fun NewYear2027Dialog(
     }
     val pieces = remember {
         val rng = Random(2027)
-        List(58) { i ->
-            val angle = -Math.PI / 2.0 + (rng.nextDouble() - 0.5) * 1.5
-            val speed = 0.42f + rng.nextFloat() * 0.65f
+        List(72) { i ->
+            val burst = i % 3
+            val startX = when (burst) {
+                0 -> 0.16f + rng.nextFloat() * 0.18f
+                1 -> 0.66f + rng.nextFloat() * 0.18f
+                else -> 0.34f + rng.nextFloat() * 0.32f
+            }
+            val startY = if (burst == 2) 0.38f else 0.44f
+            val baseAngle = when (burst) {
+                0 -> -Math.PI * 0.42
+                1 -> -Math.PI * 0.58
+                else -> -Math.PI / 2.0
+            }
+            val angle = baseAngle + (rng.nextDouble() - 0.5) * 1.15
+            val speed = 0.44f + rng.nextFloat() * 0.68f
             ConfettiPiece(
-                startX = 0.2f + rng.nextFloat() * 0.6f,
-                startY = 0.42f,
+                startX = startX,
+                startY = startY,
                 vx = (cos(angle) * speed).toFloat(),
-                vy = (sin(angle) * speed - 0.14f).toFloat(),
-                gravity = 0.85f + rng.nextFloat() * 0.35f,
-                sizeDp = 4f + rng.nextFloat() * 5f,
+                vy = (sin(angle) * speed - 0.18f).toFloat(),
+                gravity = 0.82f + rng.nextFloat() * 0.36f,
+                sizeDp = 4f + rng.nextFloat() * 5.2f,
                 rotation = rng.nextFloat() * 360f,
-                spin = (rng.nextFloat() - 0.5f) * 540f,
+                spin = (rng.nextFloat() - 0.5f) * 620f,
+                swayPhase = rng.nextFloat() * (2f * PI.toFloat()),
                 color = confettiColors[i % confettiColors.size],
-                isCircle = i % 3 == 1
+                shapeKind = i % 3
+            )
+        }
+    }
+    val stars = remember {
+        val rng = Random(202701)
+        val tints = listOf(Color(0xFFEDE9FE), Color(0xFFC4B5FD), Color(0xFFB6FF3B), Color(0xFF7DD3FC))
+        List(22) { i ->
+            val isSparkle = i < 4
+            StarDot(
+                xFrac = 0.06f + rng.nextFloat() * 0.88f,
+                yFrac = 0.06f + rng.nextFloat() * 0.82f,
+                radiusDp = if (isSparkle) 2.2f + rng.nextFloat() * 1.2f else 0.9f + rng.nextFloat() * 1.2f,
+                phase = rng.nextDouble() * 2.0 * PI,
+                color = tints[i % tints.size],
+                sparkle = isSparkle
             )
         }
     }
 
     LaunchedEffect(Unit) {
-        scale.animateTo(1f, spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMediumLow))
+        if (animationsEnabled) {
+            launch {
+                scale.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow))
+            }
+            launch {
+                alpha.animateTo(1f, tween(240, easing = FastOutSlowInEasing))
+            }
+            launch {
+                reveal.animateTo(1f, tween(durationMillis = 660, easing = LinearEasing))
+            }
+        } else {
+            scale.snapTo(1f)
+            alpha.snapTo(1f)
+            reveal.snapTo(1f)
+        }
     }
-    LaunchedEffect(Unit) {
-        alpha.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
-    }
-    LaunchedEffect(Unit) {
-        confettiProgress.animateTo(1f, tween(durationMillis = 2200, easing = LinearEasing))
+    LaunchedEffect(confettiKey) {
+        if (animationsEnabled) {
+            confettiProgress.snapTo(0f)
+            confettiProgress.animateTo(1f, tween(durationMillis = 2300, easing = LinearEasing))
+        } else {
+            confettiProgress.snapTo(1f)
+        }
     }
 
+    val triggerDismiss: () -> Unit = {
+        if (!isDismissing) {
+            isDismissing = true
+            if (!animationsEnabled) {
+                onDismiss()
+            } else {
+                scope.launch {
+                    val alphaJob = launch {
+                        alpha.animateTo(0f, tween(170, easing = FastOutSlowInEasing))
+                    }
+                    val scaleJob = launch {
+                        scale.animateTo(0.94f, tween(170, easing = FastOutSlowInEasing))
+                    }
+                    alphaJob.join()
+                    scaleJob.join()
+                    onDismiss()
+                }
+            }
+        }
+    }
+
+    val revealOffsetPx = with(density) { 14.dp.toPx() }
+    val heroSweepPx = with(density) { 210.dp.toPx() }
+    val ctaSweepPx = with(density) { 320.dp.toPx() }
+    val glowPulse = if (animationsEnabled) {
+        0.85f + 0.15f * sin(ambientPhase * 2.0 * PI).toFloat()
+    } else {
+        1f
+    }
+    val ctaInteraction = remember { MutableInteractionSource() }
+    val ctaPressed by ctaInteraction.collectIsPressedAsState()
+    val ctaScale by animateFloatAsState(
+        targetValue = if (ctaPressed && animationsEnabled) 0.968f else 1f,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
+        label = "ny2027_cta_scale"
+    )
+
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = triggerDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
             dismissOnBackPress = true,
@@ -220,34 +391,41 @@ private fun NewYear2027Dialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xB806040C))
+                .background(Color(0xFF06040C).copy(alpha = 0.76f * alpha.value))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                    onClick = onDismiss
+                    onClick = triggerDismiss
                 ),
             contentAlignment = Alignment.Center
         ) {
-            // Subtle confetti burst behind/around the card
+            // Celebratory confetti burst around the card
             if (confettiProgress.value < 0.999f) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val t = confettiProgress.value
-                    val fade = (1f - t).coerceIn(0f, 1f)
+                    val fadeIn = (t / 0.08f).coerceIn(0f, 1f)
+                    val fadeOut = (1f - ((t - 0.52f) / 0.48f).coerceIn(0f, 1f)).coerceIn(0f, 1f)
+                    val pieceAlpha = fadeIn * fadeOut * alpha.value
                     pieces.forEach { p ->
-                        val px = size.width * (p.startX + p.vx * t * 0.9f)
+                        val sway = sin(t * 9f + p.swayPhase) * 0.022f
+                        val px = size.width * (p.startX + p.vx * t * 0.92f + sway)
                         val py = size.height * (p.startY + p.vy * t + 0.5f * p.gravity * t * t)
                         val s = p.sizeDp.dp.toPx()
                         if (py < size.height + s * 2) {
                             rotate(degrees = p.rotation + p.spin * t, pivot = Offset(px, py)) {
-                                if (p.isCircle) {
-                                    drawCircle(
-                                        color = p.color.copy(alpha = fade * 0.95f),
+                                when (p.shapeKind) {
+                                    1 -> drawCircle(
+                                        color = p.color.copy(alpha = pieceAlpha * 0.95f),
                                         radius = s * 0.42f,
                                         center = Offset(px, py)
                                     )
-                                } else {
-                                    drawRect(
-                                        color = p.color.copy(alpha = fade * 0.95f),
+                                    2 -> drawRect(
+                                        color = p.color.copy(alpha = pieceAlpha * 0.95f),
+                                        topLeft = Offset(px - s * 0.65f, py - s * 0.22f),
+                                        size = Size(s * 1.3f, s * 0.44f)
+                                    )
+                                    else -> drawRect(
+                                        color = p.color.copy(alpha = pieceAlpha * 0.95f),
                                         topLeft = Offset(px - s / 2f, py - s * 0.3f),
                                         size = Size(s, s * 0.6f)
                                     )
@@ -261,10 +439,14 @@ private fun NewYear2027Dialog(
             // Card container
             Box(
                 modifier = Modifier
-                    .padding(horizontal = 22.dp)
-                    .widthIn(max = 360.dp)
+                    .padding(horizontal = 22.dp, vertical = 18.dp)
+                    .widthIn(max = 368.dp)
                     .fillMaxWidth()
-                    .scale(scale.value)
+                    .graphicsLayer {
+                        this.alpha = alpha.value
+                        scaleX = scale.value
+                        scaleY = scale.value
+                    }
                     .clip(RoundedCornerShape(26.dp))
                     .background(
                         Brush.verticalGradient(
@@ -274,7 +456,7 @@ private fun NewYear2027Dialog(
                     .border(
                         width = 1.dp,
                         brush = Brush.verticalGradient(
-                            colors = listOf(Color(0x66B6FF3B), Color(0x557C3AED), Color(0x337C3AED))
+                            colors = listOf(Color(0x73B6FF3B), Color(0x557C3AED), Color(0x337C3AED))
                         ),
                         shape = RoundedCornerShape(26.dp)
                     )
@@ -297,48 +479,74 @@ private fun NewYear2027Dialog(
                         .align(Alignment.TopCenter)
                 )
 
-                // Ambient glow behind 2027
+                // Ambient breathing glow behind 2027
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
-                        .padding(top = 6.dp)
-                        .size(width = 220.dp, height = 110.dp)
+                        .padding(top = 8.dp)
+                        .size(width = 240.dp, height = 128.dp)
+                        .graphicsLayer { this.alpha = glowPulse }
                         .background(
                             Brush.radialGradient(
-                                colors = listOf(Color(0x30B6FF3B), Color(0x287C3AED), Color.Transparent)
+                                colors = listOf(Color(0x34B6FF3B), Color(0x2B7C3AED), Color.Transparent)
                             )
                         )
                 )
 
-                // Close × button
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 12.dp, end = 12.dp)
-                        .size(30.dp)
-                        .clip(CircleShape)
-                        .background(Color(0x14FFFFFF))
-                        .border(1.dp, Color(0x24FFFFFF), CircleShape)
-                        .clickable(onClick = onDismiss),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "×",
-                        color = Color(0xFFA49DC4),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Medium
-                    )
+                // Subtle twinkling starfield across the card background
+                Canvas(modifier = Modifier.matchParentSize()) {
+                    stars.forEach { star ->
+                        val pulse = if (animationsEnabled) {
+                            0.24f + 0.76f * ((sin(ambientPhase * 2.0 * PI + star.phase).toFloat() + 1f) * 0.5f)
+                        } else {
+                            0.42f
+                        }
+                        val cx = size.width * star.xFrac
+                        val cy = size.height * star.yFrac
+                        val r = star.radiusDp.dp.toPx()
+                        if (star.sparkle) {
+                            val arm = r * 2.3f
+                            val lineAlpha = pulse * 0.65f
+                            drawLine(
+                                color = star.color.copy(alpha = lineAlpha),
+                                start = Offset(cx - arm, cy),
+                                end = Offset(cx + arm, cy),
+                                strokeWidth = 1.1.dp.toPx(),
+                                cap = StrokeCap.Round
+                            )
+                            drawLine(
+                                color = star.color.copy(alpha = lineAlpha),
+                                start = Offset(cx, cy - arm),
+                                end = Offset(cx, cy + arm),
+                                strokeWidth = 1.1.dp.toPx(),
+                                cap = StrokeCap.Round
+                            )
+                            drawCircle(
+                                color = Color.White.copy(alpha = pulse * 0.85f),
+                                radius = r * 0.55f,
+                                center = Offset(cx, cy)
+                            )
+                        } else {
+                            drawCircle(
+                                color = star.color.copy(alpha = pulse * 0.55f),
+                                radius = r,
+                                center = Offset(cx, cy)
+                            )
+                        }
+                    }
                 }
 
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 22.dp, end = 22.dp, top = 26.dp, bottom = 22.dp),
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = 22.dp, end = 22.dp, top = 34.dp, bottom = 22.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     // Eyebrow pill
                     Row(
                         modifier = Modifier
+                            .staggeredReveal(slotProgress(reveal.value, 0.00f, 0.36f), revealOffsetPx)
                             .clip(RoundedCornerShape(999.dp))
                             .background(Color(0x387C3AED))
                             .border(1.dp, Color(0x59A78BFA), RoundedCornerShape(999.dp))
@@ -349,6 +557,13 @@ private fun NewYear2027Dialog(
                         Box(
                             modifier = Modifier
                                 .size(6.dp)
+                                .graphicsLayer {
+                                    this.alpha = if (animationsEnabled) {
+                                        0.55f + 0.45f * ((sin(ambientPhase * 4.0 * PI).toFloat() + 1f) * 0.5f)
+                                    } else {
+                                        1f
+                                    }
+                                }
                                 .clip(CircleShape)
                                 .background(Color(0xFFB6FF3B))
                         )
@@ -364,23 +579,54 @@ private fun NewYear2027Dialog(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Hero 2027
-                    Text(
-                        text = "2027",
-                        style = TextStyle(
-                            fontSize = 58.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = (-2).sp,
-                            brush = Brush.linearGradient(
-                                colors = listOf(Color.White, Color(0xFFC4B5FD), Color(0xFFB6FF3B))
+                    // Hero 2027 with metallic shimmer sweep overlay
+                    Box(
+                        modifier = Modifier.staggeredReveal(slotProgress(reveal.value, 0.08f, 0.42f), revealOffsetPx),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "2027",
+                            style = TextStyle(
+                                fontSize = 60.sp,
+                                lineHeight = 62.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = (-2.5).sp,
+                                brush = Brush.linearGradient(
+                                    colors = listOf(Color.White, Color(0xFFC4B5FD), Color(0xFFB6FF3B))
+                                )
                             )
                         )
-                    )
+                        if (shimmerPhase >= 0f) {
+                            val centerPx = (-0.5f + shimmerPhase * 2.0f) * heroSweepPx
+                            val bandPx = heroSweepPx * 0.34f
+                            Text(
+                                text = "2027",
+                                modifier = Modifier.clearAndSetSemantics {},
+                                style = TextStyle(
+                                    fontSize = 60.sp,
+                                    lineHeight = 62.sp,
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = (-2.5).sp,
+                                    brush = Brush.linearGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.White.copy(alpha = 0.78f),
+                                            Color(0xFFB6FF3B).copy(alpha = 0.52f),
+                                            Color.Transparent
+                                        ),
+                                        start = Offset(centerPx - bandPx, 0f),
+                                        end = Offset(centerPx + bandPx, bandPx * 0.65f)
+                                    )
+                                )
+                            )
+                        }
+                    }
 
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
                         text = if (isNewDownload) "Welcome to Antitox Code!" else "Happy New Year!",
+                        modifier = Modifier.staggeredReveal(slotProgress(reveal.value, 0.18f, 0.38f), revealOffsetPx),
                         color = Color.White,
                         fontSize = 21.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -395,6 +641,7 @@ private fun NewYear2027Dialog(
                         } else {
                             "Thank you for building with us in 2026. Intelli AI is now Antitox Code — same app, same data, bigger year ahead on Android & VS Code."
                         },
+                        modifier = Modifier.staggeredReveal(slotProgress(reveal.value, 0.28f, 0.38f), revealOffsetPx),
                         color = Color(0xFFA49DC4),
                         fontSize = 13.sp,
                         lineHeight = 19.sp,
@@ -404,6 +651,7 @@ private fun NewYear2027Dialog(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     FlowRow(
+                        modifier = Modifier.staggeredReveal(slotProgress(reveal.value, 0.38f, 0.38f), revealOffsetPx),
                         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
@@ -414,22 +662,51 @@ private fun NewYear2027Dialog(
 
                     Spacer(modifier = Modifier.height(20.dp))
 
-                    // Primary Venom CTA
+                    // Primary Venom CTA with sheen and press feedback
                     Box(
                         modifier = Modifier
+                            .staggeredReveal(slotProgress(reveal.value, 0.48f, 0.38f), revealOffsetPx)
                             .fillMaxWidth()
+                            .graphicsLayer {
+                                scaleX = ctaScale
+                                scaleY = ctaScale
+                            }
                             .clip(RoundedCornerShape(14.dp))
                             .background(
                                 Brush.horizontalGradient(
                                     colors = listOf(Color(0xFFB6FF3B), Color(0xFF84F56B))
                                 )
                             )
-                            .clickable(onClick = onDismiss)
-                            .padding(vertical = 13.dp),
+                            .clickable(
+                                interactionSource = ctaInteraction,
+                                indication = null,
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    triggerDismiss()
+                                }
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
+                        if (shimmerPhase >= 0f) {
+                            Canvas(modifier = Modifier.matchParentSize()) {
+                                val x = (-0.35f + shimmerPhase * 1.7f) * ctaSweepPx
+                                val w = ctaSweepPx * 0.22f
+                                drawRect(
+                                    brush = Brush.linearGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.White.copy(alpha = 0.36f),
+                                            Color.Transparent
+                                        ),
+                                        start = Offset(x - w, 0f),
+                                        end = Offset(x + w, size.height)
+                                    )
+                                )
+                            }
+                        }
                         Text(
                             text = if (isNewDownload) "Let's Start Building" else "Let's Build in 2027",
+                            modifier = Modifier.padding(vertical = 13.dp, horizontal = 16.dp),
                             color = Color(0xFF0A0810),
                             fontSize = 14.5.sp,
                             fontWeight = FontWeight.ExtraBold
@@ -438,13 +715,69 @@ private fun NewYear2027Dialog(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Text(
-                        text = if (isNewDownload) "Shown once · Happy coding in 2027"
-                        else "Shown once · Will not appear again",
-                        color = Color(0xFF7D759E),
-                        fontSize = 10.5.sp,
-                        textAlign = TextAlign.Center
-                    )
+                    FlowRow(
+                        modifier = Modifier.staggeredReveal(slotProgress(reveal.value, 0.56f, 0.40f), revealOffsetPx),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = if (isNewDownload) "Shown once · Happy coding in 2027"
+                            else "Shown once · Will not appear again",
+                            modifier = Modifier.padding(vertical = 2.dp),
+                            color = Color(0xFF7D759E),
+                            fontSize = 10.5.sp,
+                            textAlign = TextAlign.Center
+                        )
+                        if (animationsEnabled) {
+                            Text(
+                                text = "·",
+                                modifier = Modifier.padding(vertical = 2.dp),
+                                color = Color(0xFF7D759E),
+                                fontSize = 10.5.sp
+                            )
+                            Text(
+                                text = "✦ Replay sparkle",
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        confettiKey++
+                                    }
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                                color = Color(0xFFB6FF3B).copy(alpha = 0.88f),
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+
+                // Close × button (drawn above scroll content so it stays pinned and reachable)
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 6.dp, end = 6.dp)
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .semantics { contentDescription = "Close" }
+                        .clickable(onClick = triggerDismiss),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(Color(0x14FFFFFF))
+                            .border(1.dp, Color(0x24FFFFFF), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "×",
+                            color = Color(0xFFA49DC4),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                 }
             }
         }
