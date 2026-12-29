@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -525,6 +527,7 @@ fun ChatScreen(
     // a chat's actions (rename, archive, export…): the sidebar's long-press sheet and the header's ⋮ menu share them
     val chatDrawerActions = remember(viewModel) {
         ai.intelli.ui.drawer.ClaudeDrawerActions(
+            exportPages = viewModel::exportPages,
             loadMessages = { id ->
                 if (viewModel.openCodeBackend.conversations.value.any { it.id == id }) viewModel.loadOpenCodeMessages(id)
                 else if (viewModel.codexBackend.conversations.value.any { it.id == id }) viewModel.loadCodexMessages(id)
@@ -1988,6 +1991,9 @@ fun ChatScreen(
             val slashIndex = slash?.index ?: -1
             val isSlashActive = slash != null
             val slashQuery = slash?.query ?: ""
+            // A first OpenCode prompt appears before the server creates its session.
+            // Resolve against the live session when the menu is opened, not the optimistic row.
+            val sideCommand = if (slash?.nothingBefore == true) sideQuestionCommand(viewModel) else null
 
             // opening the "/" menu reads the agent's skills again (at most every 10 s), so ones added meanwhile show
             var lastSlashRefresh by remember(scopeKey) { mutableStateOf(0L) }
@@ -2008,12 +2014,13 @@ fun ChatScreen(
             // `/plu:` browses custom Intelli plugins and their skills; custom commands join the normal list
             val customCommands = ai.intelli.data.remote.CustomSlashCommands.commands.toList()
             val installedPlugins = ai.intelli.ui.browser.BrowserExtensionManager.instance.extensions.toList()
-            val slashSuggestions = remember(scopeKey, slashQuery, effectiveSlashCommands, isSlashActive, slash?.nothingBefore, customCommands, installedPlugins) {
+            val slashSuggestions = remember(scopeKey, slashQuery, effectiveSlashCommands, sideCommand, isSlashActive, slash?.nothingBefore, customCommands, installedPlugins) {
                 if (!isSlashActive) return@remember emptyList()
                 val candidates = if (slashQuery.startsWith("plu:", ignoreCase = true)) {
                     ai.intelli.data.remote.PromptExpansion.pluginSuggestions(slashQuery.substring(4))
                 } else {
-                    ai.intelli.data.remote.PromptExpansion.baseSlashItems(slash?.nothingBefore == true) + effectiveSlashCommands
+                    val normal = ai.intelli.data.remote.PromptExpansion.baseSlashItems(slash.nothingBefore) + effectiveSlashCommands
+                    listOfNotNull(sideCommand) + normal.filterNot { it.command.equals("/btw", true) }
                 }
                 slashMatches(candidates, slashQuery)
             }
@@ -2052,6 +2059,12 @@ fun ChatScreen(
                         val codexCmd = if (isCodexChat && item.type == "app") viewModel.codexBackend.appCommand(item.command) else null
                         val agyContext = isAgyChat && item.type == "app" && item.name == ai.intelli.data.remote.SlashCommandsCache.APP_CONTEXT
                         when {
+                            item.type == "app" && item.command == "/btw" -> {
+                                if (!viewModel.openSideQuestion("")) return@pick
+                                viewModel.clearDraft(activeDraftKey)
+                                inputState.clearText()
+                                inputExpanded = false
+                            }
                             appCmd == ai.intelli.data.agent.claude.ClaudeAppCommand.ModelPicker ||
                                 codexCmd == ai.intelli.data.agent.codex.CodexChatBackend.AppCommand.MODEL_PICKER ||
                                 (item.type == "app" && ai.intelli.ui.dsh.dshChatOnScreenNow() &&
@@ -2196,6 +2209,15 @@ fun ChatScreen(
                 }
             }
         }
+    }
+
+    val queueRequest = remember(convKey) { BringIntoViewRequester() }
+    val asyncQuestion = if (isCodexChat && !isReadOnlyChat) {
+        viewModel.codexBackend.asyncQuestion.collectAsState().value?.takeIf { it.threadId == currentConv?.id }
+    } else null
+    val pendingQuestion = remember(messages, currentConv?.agent, asyncQuestion) {
+        ai.intelli.ui.agents.findPendingQuestion(currentConv?.agent ?: AgentKind.AGY, messages)
+            ?: asyncQuestion?.let { ai.intelli.ui.agents.PendingQuestion(AgentKind.CODEX, it.call, it.turnId) }
     }
 
     val chatAccessories: @Composable ColumnScope.() -> Unit = {
@@ -2371,6 +2393,7 @@ fun ChatScreen(
             exit = shrinkVertically() + fadeOut()
         ) {
             ai.intelli.ui.agents.AgentApprovalPanel(
+                modifier = if (approvalItems.isNotEmpty()) Modifier.bringIntoViewRequester(queueRequest) else Modifier,
                 items = approvalItems.ifEmpty { lastApprovalItems[0] },
                 active = approvalItems.isNotEmpty(),
                 onAllowAll = if (acpOnScreen) {
@@ -2402,13 +2425,6 @@ fun ChatScreen(
             )
         }
 
-        val asyncQuestion = if (isCodexChat && !isReadOnlyChat) {
-            viewModel.codexBackend.asyncQuestion.collectAsState().value?.takeIf { it.threadId == currentConv?.id }
-        } else null
-        val pendingQuestion = remember(messages, currentConv?.agent, asyncQuestion) {
-            ai.intelli.ui.agents.findPendingQuestion(currentConv?.agent ?: AgentKind.AGY, messages)
-                ?: asyncQuestion?.let { ai.intelli.ui.agents.PendingQuestion(AgentKind.CODEX, it.call, it.turnId) }
-        }
         if (talkBackOn) {
             ChatTalkBackAnnouncer(
                 chatKey = currentConv?.id,
@@ -2426,6 +2442,7 @@ fun ChatScreen(
         ) {
             pendingQuestion?.let { q ->
                 ai.intelli.ui.agents.AgentQuestionPanel(
+                    modifier = if (approvalItems.isEmpty()) Modifier.bringIntoViewRequester(queueRequest) else Modifier,
                     question = q,
                     active = approvalItems.isEmpty(),
                     onSubmit = { responses, summary -> viewModel.submitUserChoices(q.toolCall, q.messageId, responses, summary) },
@@ -2620,6 +2637,15 @@ fun ChatScreen(
                 queueEnabled = viewModel.messageQueue.settings.collectAsState().value.enabled
             ),
             onSendMessage = { text ->
+                sideQuestionText(text)?.let { question ->
+                    if (viewModel.openSideQuestion(question)) {
+                        viewModel.clearDraft(activeDraftKey)
+                        inputState.clearText()
+                        inputExpanded = false
+                        return@ChatInputBar true
+                    }
+                    return@ChatInputBar false
+                }
                 // dsh's "/model", "/settings"…: the app's screens
                 if (attachments.isEmpty() && ai.intelli.ui.dsh.runDshAppCommand(text, openChatModelSelector, navigation::dsh)) {
                     viewModel.clearDraft(activeDraftKey)
@@ -2694,6 +2720,14 @@ fun ChatScreen(
             cascadeId = activeConversationKey,
             focusRequester = chatInputFocusRequester,
             messageQueue = viewModel.messageQueue,
+            queueQuestion = pendingQuestion != null,
+            queueAgentStatus = if (isLocalChat) ai.intelli.ui.local.localStateOnScreen().label
+                else agentEntries.firstOrNull { it.agent == currentConv?.agent && !it.isReady }?.label,
+            onRetryQueueRead = viewModel::retryQueueRead,
+            onReviewQueueRequest = { scope.launch { queueRequest.bringIntoView() } },
+            onQueueAgentStatus = {
+                if (isLocalChat) navigation.settings(SettingsSection.LOCAL) else showAccountsDialog = true
+            },
             queuedMessages = queuedMessages,
             onSendQueuedNow = { viewModel.sendQueuedNow(it) },
             onDeleteQueued = { viewModel.deleteQueued(it) },
@@ -3779,6 +3813,8 @@ fun ChatScreen(
     } else if (isClaudeChat) {
         ai.intelli.ui.claude.ClaudeContextDropdown(showClaudeContext, viewModel.claudeBackend) { showClaudeContext = false }
     }
+
+    SideQuestionSheet(viewModel.sideQuestions, currentConv, windowVisible)
 
     if (windowVisible && showAccountsDialog) {
         ai.intelli.ui.agents.AccountsDialog(
