@@ -66,6 +66,21 @@ Open Settings → Chat & navigation → Sidebar. Turn on **Show agent filter row
 
 Turn on **Show agent icons on chats** to add an icon beside each title. Turn on **Use color for chat icons** to show agent colors independently of the new-chat picker. Agent names, project names and time since last activity have separate switches. Project names are omitted when the workspace is already selected or chats are grouped by workspace. **Icons in the All chats menu** affects only the dropdown.
 
+## Export a chat
+Open the chat’s ⋮ menu or long-press it in the sidebar. Choose **Export Markdown (.md)** or **Export Standalone HTML**. When the export finishes, tap **Open** or find the file in **Downloads/Intelli AI/Exports**.
+
+For large chats, stay connected to the same host and leave enough free space for a temporary copy and the saved file. Very long replies can span several assistant blocks. In HTML, very large text blocks keep their original text and line breaks. If a single history record exceeds the transfer limit, the export stops without saving a partial file.
+
+## Ask a side question with /btw
+
+In an existing chat, type **/btw** followed by a question and send it, even while the agent works. You can also choose **/btw** from the slash menu. The answer uses the chat context without joining the main queue or adding a turn to the main chat. Model usage still counts. Remove attachments before asking.
+
+On supported Codex versions, the side chat starts from a copy of the current conversation. Follow-ups use the same temporary thread. Codex can run tools and change files under the current permissions. Review requests in the side panel. Clearing the panel does not undo changes.
+
+Use **Copy answer** to keep a reply. **Stop side question** stops only the side request. Dismiss the sheet and send **/btw** alone to reopen it. **Clear side questions** or switching chats clears the temporary panel.
+
+Available for supported Antigravity hub chats, OpenCode sessions and active Claude Code sessions with a compatible bridge. In a new chat, send a regular message first. Claude can refer to recent side answers. OpenCode and Antigravity start each question from the main chat. If the command is missing, check the connected host’s agent and bridge versions. Antigravity cloud chats do not offer it.
+
 ## Quick chat controls
 Open Settings → Chat & navigation → Agent picker and turn on **Show control chips above the message box**. Swipe the chips sideways to see more. Tap a level to choose another, a switch such as Thinking to toggle it, or Context to inspect usage. Available chips depend on the agent and model. The sliders beside the model still open the full menu.
 
@@ -127,8 +142,15 @@ If Codex runs in Termux and reports a missing `libssl.so.4` or `libcrypto.so.4`,
 
 ## Sending and revisiting work
 Tap + and choose Camera to take a picture or Photo to pick one. Document copies a file from your phone to the agent’s machine. Wait for the upload to finish. From Files shares a reference to the original file, which the agent can read or change if it has access. You can also type @ to find a project file.
-While an answer is running, queue controls can hold a follow-up. Sending now can interrupt the current turn depending on the agent. Stop affects the running work. Review the queue separately. Use the prompt list to revisit earlier questions.
+While an answer is running, queue controls can hold a follow-up. Stop affects the running work. Review the queue separately. Use the prompt list to revisit earlier questions.
 Conversation history, model context, agent memory and project files are separate. For persistent instructions look under Settings → Agents → Global context. Agent memory and Teams member knowledge have their own scopes. Project checkpoints concern files. Before restoring one, review the affected files and preserve later work.
+
+## Send a queued message early
+Tap **↑** beside the message you want to send. In an active Antigravity chat, a regular follow-up goes to the agent’s next step. A running tool may finish first. You can also tap **↑** on a message already waiting in Antigravity’s own queue. If delivery has started, check the chat before trying again.
+
+Codex can take a regular follow-up during its current reply. If **Stop and send** appears, confirm only if you want to interrupt the current work. The other messages stay queued.
+
+If the message can’t go yet, tap **↑** for the reason. **Review request** shows a pending approval or question. **Show agent queue** takes you to messages the agent already has. **Check again** checks the active reply and **Retry** reloads a failed chat read. Neither resends your message.
 
 ## Browse Codex plugins
 Open Settings → Agents → Codex → Plugins. Installed shows your installed plugins. In Discover, type a name to search local and remote plugins. With the search box empty, browsing starts with local marketplaces. Turn on Include remote catalog when browsing to request the full remote list from Codex. This can take longer than searching.
@@ -189,6 +211,11 @@ For phone storage, reconnect removable drives to access their items. The phone b
 Open Settings → Device tools for ADB Connect, Android Automation, Android Development, Network Interceptor and REA. Availability depends on the build and device. ADB Connect concerns shell access. Android Automation has its own permission and setup steps. Prefer the least access required for the task.
 Android Development concerns building apps. REA handles inspection of app packages. Network Interceptor concerns traffic inspection. Captures can contain private data. Avoid asking for unredacted captures, tokens or logs.
 
+## REA reports a missing JADX installation or a possible zip bomb
+Open Settings → Device tools → REA → Setup files. Tap Check for update and install the offered update, or tap Download again. This refreshes installed launchers and can reuse an existing JADX download. In an Ubuntu chroot, tap Check Ubuntu environment to refresh the list.
+If the log says “overlapped components (possible zip bomb)”, use setup files 1.1.4 or later and retry JADX decompiler. These versions check the download against the release SHA-256. If that check fails, leave the existing JAR in place and retry the download.
+If JADX decompiler still shows Install, install it and make sure MCP launcher is installed. Open Check it works → Run health check. If verification fails, review the installation log before retrying.
+
 ## Network Interceptor after an update
 If you see “Unknown option: serve”, update Intelli and open Settings → Device tools → Network Interceptor. Tap Download, Start engine or Try again, whichever appears. At startup Intelli checks the engine and replaces an outdated or damaged copy. A download may require internet access. You can keep your app data.
 In Intelli's terminal, the engine command is `intelli-netcap`. Another package can provide `netcap`.
@@ -203,6 +230,9 @@ Notes and to-dos are for everyday material. Private Space has separate protectio
 ## Voice, Edith and Teams
 Read aloud plays an answer. Dictation turns speech into a draft. Live calls depend on agent and account support. Edith has separate voice, listening, wake and task preferences. When audio is missing check the relevant voice profile, quiet mode, microphone permission and playback route.
 Teams groups AI members with roles, tasks and their own conversations. Member preferences and knowledge can differ from an ordinary chat. Edith can coordinate tasks when its tools are configured. Never assume a task finished without a result.
+
+## Reopen an Antigravity cloud chat
+Open the saved chat and let the cloud agent wake up. The last saved messages can appear before the live history arrives. If you already sent a follow-up, wait for the reply or an approval. If the chat shows **Retry**, tap it to reload the conversation without sending the message again.
 
 ## Listen to a team member’s reply
 In a group, team or side chat, tap the play icon (**Read aloud**) beside the time under a member’s reply. Use the player above the message box to pause, resume, change speed or stop. Tap the text preview to open the full-screen reader.

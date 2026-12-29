@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
+import ai.intelli.data.agent.queue.QueueKey
 import ai.intelli.data.agent.queue.canSteerMessage
 import ai.intelli.domain.model.AiModel
 import ai.intelli.domain.model.ChatAttachment
@@ -211,6 +212,11 @@ fun ChatInputBar(
     focusRequester: FocusRequester = remember { FocusRequester() },
     /** Messages sent while the agent was working, waiting to be delivered (card above the box). */
     messageQueue: ai.intelli.data.agent.queue.MessageQueueManager? = null,
+    queueQuestion: Boolean = false,
+    queueAgentStatus: String? = null,
+    onRetryQueueRead: (QueueKey) -> Unit = {},
+    onReviewQueueRequest: () -> Unit = {},
+    onQueueAgentStatus: () -> Unit = {},
     queuedMessages: List<ai.intelli.domain.model.QueuedMessage> = emptyList(),
     onSendQueuedNow: (String) -> Unit = {},
     onDeleteQueued: (String) -> Unit = {},
@@ -587,10 +593,13 @@ fun ChatInputBar(
     val queueEnabled = messageQueue?.settings?.collectAsState()?.value?.enabled == true
     val steerableDraft by remember(textFieldState) { derivedStateOf { canSteerMessage(textFieldState.text) } }
     val steering = messageQueue?.canSteerFromComposer?.collectAsState()?.value == true && steerableDraft
-    val addingToQueue = queueEnabled && !steering && (isStreaming || isBackgroundActive || appQueue != null)
+    val sideQuestion by remember(textFieldState) {
+        derivedStateOf { ai.intelli.ui.chat.isSideQuestion(textFieldState.text) }
+    }
+    val addingToQueue = !sideQuestion && queueEnabled && !steering && (isStreaming || isBackgroundActive || appQueue != null)
     val blocked = when {
         needsApiModel -> L.chat.screen.chooseApiModel
-        isStreaming && midTurnSendMode == MidTurnSendMode.BLOCKED && !addingToQueue && !steering ->
+        isStreaming && midTurnSendMode == MidTurnSendMode.BLOCKED && !addingToQueue && !steering && !sideQuestion ->
             L.components.chatInputBar.finishOrStopTheCurrentReply
         !isAuth -> L.components.chatInputBar.pleaseSignInFirstToSend
         attachmentsBusy -> L.components.chatInputBar.waitUntilTheAttachmentsAreReady
@@ -754,9 +763,23 @@ fun ChatInputBar(
                         visible = messageQueue != null && appQueue != null,
                         enter = queueEnter(), exit = queueExit()
                     ) {
-                        if (messageQueue != null && appQueue != null) AppQueueCard(messageQueue, appQueue, queueEnabled)
+                        if (messageQueue != null && appQueue != null) {
+                            AppQueueCard(
+                                messageQueue, appQueue, queueEnabled,
+                                hasQuestion = queueQuestion, agentStatus = queueAgentStatus,
+                                onRetryRead = onRetryQueueRead, onAgentStatus = onQueueAgentStatus,
+                                onReviewRequest = onReviewQueueRequest,
+                                onShowContext = { coroutineScope.launch { accessoryScroll.animateScrollTo(0) } },
+                                onShowAgentQueue = {
+                                    coroutineScope.launch { accessoryScroll.animateScrollTo(accessoryScroll.maxValue) }
+                                }
+                            )
+                        }
                     }
-                    QueuedMessagesCard(queuedMessages, onSendQueuedNow, onDeleteQueued)
+                    key(agent, cascadeId) {
+                        QueuedMessagesCard(queuedMessages, onSendQueuedNow, onDeleteQueued,
+                            agy = agent == ai.intelli.domain.model.AgentKind.AGY)
+                    }
                 }
             }
             val gap = when {
@@ -819,7 +842,7 @@ fun ChatInputBar(
                         onDictate = if (voiceEnabled && !isStreaming && !voice) ::startLiveDictation else null,
                         action = action,
                         blocked = if (!sending) null else blocked,
-                        warning = sending && (isBackgroundActive || (isStreaming && !addingToQueue && !steering)),
+                        warning = sending && !sideQuestion && (isBackgroundActive || (isStreaming && !addingToQueue && !steering)),
                         separateStop = isStreaming && canSend, onStop = onStopStreaming,
                         onPrimary = {
                             when (action) {

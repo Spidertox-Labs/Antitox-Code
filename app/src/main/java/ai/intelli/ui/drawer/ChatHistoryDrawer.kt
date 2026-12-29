@@ -85,6 +85,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.intelli.data.remote.AgyHubClient
+import ai.intelli.domain.model.ChatMessage
 import ai.intelli.domain.model.Conversation
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.outlined.Code
@@ -1115,9 +1116,8 @@ internal fun chatActionGroups(
             scope.launch(Dispatchers.IO) {
                 ConversationExportHelper.exportConversation(
                     context = context,
-                    conversationId = conv.id,
-                    title = conv.title,
-                    loadAgentMessages = claudeActions?.takeIf { isAgentConv }?.let { a -> suspend { a.loadMessages(conv.id) } },
+                    conversation = conv,
+                    loadPages = claudeActions?.exportPages,
                     format = ConversationExportHelper.ExportFormat.MARKDOWN,
                     snackbarHostState = snackbarHostState
                 )
@@ -1128,9 +1128,8 @@ internal fun chatActionGroups(
             scope.launch(Dispatchers.IO) {
                 ConversationExportHelper.exportConversation(
                     context = context,
-                    conversationId = conv.id,
-                    title = conv.title,
-                    loadAgentMessages = claudeActions?.takeIf { isAgentConv }?.let { a -> suspend { a.loadMessages(conv.id) } },
+                    conversation = conv,
+                    loadPages = claudeActions?.exportPages,
                     format = ConversationExportHelper.ExportFormat.HTML,
                     snackbarHostState = snackbarHostState
                 )
@@ -1349,7 +1348,8 @@ internal fun ChatHeaderActionsMenu(
 
 /** Claude-specific chat actions for the sidebar (Claude chats are loaded and renamed through the bridge). */
 class ClaudeDrawerActions(
-    val loadMessages: suspend (String) -> List<ai.intelli.domain.model.ChatMessage>,
+    val loadMessages: suspend (String) -> List<ChatMessage>,
+    val exportPages: suspend (Conversation, (List<ChatMessage>) -> Unit) -> Unit,
     val rename: (String, String) -> Unit,
     /** Stops the chat's process (when idle) so its next message starts one with the current provider settings; the callback gets a message. */
     val restart: (String, (String) -> Unit) -> Unit,
