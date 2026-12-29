@@ -32,6 +32,7 @@ Chat with coding agents, edit projects, run real Linux commands and preview live
 
 [![SpiderTox Labs](https://img.shields.io/badge/SpiderTox%20Labs-Website-7C3AED?style=for-the-badge&logo=googlechrome&logoColor=white)](https://spidertox-labs.pages.dev/)
 [![YouTube](https://img.shields.io/badge/YouTube-Watch%20Promo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/Wo-0vRtxyv0)
+[![Hacker News](https://img.shields.io/badge/Hacker%20News-Show%20HN-FF6600?style=for-the-badge&logo=ycombinator&logoColor=white)](https://news.ycombinator.com/item?id=51098777)
 [![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/TvtxRqtPv)
 [![Telegram](https://img.shields.io/badge/Telegram-Announcements-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/spidertoxlabs)
 
