@@ -140,7 +140,7 @@ AntiTox Code *(formerly Intelli)* unites a native **Jetpack Compose UI** with a 
     </td>
     <td width="50%" valign="top">
       <h3>Connect to PC and Server Mode</h3>
-      <p>Pair with <a href="https://github.com/Spidertox-Labs/Antitox-vscode-extension">AntiTox Code for VS Code</a> and the same chats live on phone and PC. Or run the bridge and agents on your own VPS and keep the phone light — see <a href="#server-mode">Server mode</a>.</p>
+      <p>Pair with <a href="https://github.com/Spidertox-Labs/Antitox-vscode-extension">AntiTox Code for VS Code</a> (<a href="https://marketplace.visualstudio.com/items?itemName=spidertox.intelli-vscode-extension">VS Code Marketplace</a>) and the same chats live on phone and PC. Or run the bridge and agents on your own VPS and keep the phone light — see <a href="#server-mode">Server mode</a>.</p>
     </td>
   </tr>
 </table>
