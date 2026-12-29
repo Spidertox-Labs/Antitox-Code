@@ -33,9 +33,10 @@ class SupportCoffeeTest {
     }
 
     @Test
-    fun buildsOpenAmountUpiUriWithoutPresetAmount() {
-        val uri = SupportCoffee.buildUpiUri("krsin@slc", "KRISHNA")
-        assertEquals("upi://pay?pa=krsin@slc&pn=KRISHNA&cu=INR", uri)
-        assertFalse(uri.contains("am="))
+    fun normalizesDiscordUsernameAndConfiguresNitroGiftTarget() {
+        assertEquals("krishna_07728", SupportCoffee.normalizeDiscordUsername(" @krishna_07728 "))
+        assertEquals("krishna_07728", SupportCoffee.DISCORD_USERNAME)
+        assertTrue(SupportCoffee.isConfigured)
+        assertEquals("https://discord.gg/TvtxRqtPv", SupportCoffee.DISCORD_INVITE_URL)
     }
 }
