@@ -14,13 +14,13 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 168,
-    "version_name": "2.0.18-beta.6",
+    "version_code": 169,
+    "version_name": "2.0.18-beta.7",
     "changelog": [
-      "Connect to PC & Toggle Fix: fixed dead touch switches and checkboxes in Connect to PC (so you can now turn on Connect to PC and open Add a PC pairing), Server Profiles, and WebView Extensions plugins.",
-      "Edith Voice Assistant Rename: renamed Jarvis to Edith across the app, MCP server (edith_mcp), /edith endpoint, settings, wake phrase (hey edith), and docs, keeping the original Edith orb and icons.",
-      "App Name Choice (PostHog-Controlled): added an optional, idle-only Intelli AI vs AntiTox Code choice dialog gated by PostHog feature flag rebrand_name_poll (anonymous brand_name_vote), plus Settings → About → App name preference.",
-      "UI Polish & AntiTox Code Links: aligned ACP, Support, Agent Skills, and AboutHelp screens with the UI guide, added SpiderTox Labs website link, updated repo links to spidertox/AntiTox-Code, and fixed a flaky checkpoint cleanup test race."
+      "Antitox Code Rebrand & Dual APK: renamed the user-facing app name to Antitox Code (keeping package ai.intelli), removed the temporary App Name Choice dialog, updated companion/store links to Spidertox-Labs/*, and published Antitox-Code-v* APKs alongside legacy Intelli-v* aliases with Antitox Code release titles and R8 mapping zips.",
+      "Beta.7-Beta.9 Sync (PR #35): added termux-mirrors CLI/sheet, MCP disable config, single-use /__intelli/login link, RequestUsage context and prompt cache meter, Codex subagents & per-server MCP timeout, wide Markdown Cards/Grid tables, sharper image zoom with Reset Zoom, immediate send + Stop draft restore, floating pet Talk-to-Edith & earbud wake, AgyTaskTurn cloud completion guard, chat chime, and live Settings previews.",
+      "Beta.10 Sync (PR #36): added /btw side questions, queue steering, cloud recovery, and bounded exports.",
+      "Support, Polish & Stability: added the one-time Happy New Year 2027 popup (shimmer, stars, haptics & replay), replaced UPI with Discord Nitro gift ID (krishna_07728), added ACP procgroup cleanup, and added notification retries."
     ]
   }
 }
