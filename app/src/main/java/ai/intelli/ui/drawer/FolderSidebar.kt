@@ -45,12 +45,12 @@ private class FolderDrag(val window: FolderActions, val owner: FolderOwners, val
 @Composable
 internal fun FolderDragHandle(chat: Conversation) {
     val actions = LocalFolderActions.current ?: return
-    IconButton(onClick = { actions.pick(chat) }, modifier = Modifier.size(36.dp).dragAndDropSource {
+    IconButton(onClick = { actions.pick(chat) }, modifier = Modifier.size(36.dp).dragAndDropSource(transferData = {
         val owner = actions.controller.book.value.owners ?: return@dragAndDropSource null
         // A non-global Android drag. Never put a conversation ID or title on the clipboard.
         DragAndDropTransferData(clipData = ClipData.newPlainText("Antitox Code", ""),
             localState = FolderDrag(actions, owner, owner.key(chat.agent, chat.id)))
-    }) {
+    })) {
         Icon(Icons.Outlined.DragIndicator, L.folders.dragAction, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
