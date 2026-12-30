@@ -101,50 +101,69 @@ The total includes all release files. The bars count APK downloads across all bu
 
 ## Capabilities
 
-AntiTox Code *(formerly Intelli)* unites a native **Jetpack Compose UI** with a real **Linux environment** and the coding agents you already use. Everything runs on the phone — or, when you want more power, on your PC or your own server, with the phone as the screen.
+AntiTox Code *(formerly Intelli)* unites a native **Jetpack Compose UI** with a real **Linux environment** and **five coding agents** you already use. Everything runs on the phone — or, when you want more power, on your PC or your own server, with the phone as the screen.
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Four Agents, One App</h3>
-      <p>Antigravity, Claude Code, OpenCode and Codex run inside the app, plus any <strong>ACP agent</strong> you add. Turn each agent on or off in Settings → Agents; an agent that is off does not run.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Bring Your Own Models</h3>
-      <p>OpenCode connects to <strong>200+ providers</strong> with your own keys — subscriptions, any OpenAI- or Anthropic-compatible API, local models with Ollama or LM Studio, and free models with no account. Claude Code accepts Anthropic-compatible providers such as OpenRouter, Kimi, DeepSeek and Z.ai (GLM).</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Real Linux Terminal</h3>
-      <p>A full Termux-based environment with <code>pkg</code>/<code>apt</code>, bash, Python, Node.js, Git and Go. No root, no proot, full native speed — plus an optional Ubuntu chroot on rooted phones and an X11 Linux desktop.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Editor, Git and Browser</h3>
-      <p>Multi-tab code editor with syntax highlighting, find and replace, and a source-control view for clone, diff, commit, pull and push. The built-in browser previews local dev servers and can be driven by the agent through MCP.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Live Agent Chat</h3>
-      <p>Streaming replies, collapsible thinking, tool cards, diffs, subagent progress, approvals and the agent's own questions — all as normal chat UI, because the app reads each agent's structured output, not its terminal text.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Edith Voice Assistant</h3>
-      <p>Use the whole app hands-free by voice: open projects, switch models, hand over big tasks and hear when they finish, approve risky actions out loud. Off by default; turn it on in Settings → Edith. Full guide: <a href="docs/edith.md">docs/edith.md</a>.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Build Android Apps on the Phone</h3>
-      <p>Settings → Android Development sets up Kotlin / Jetpack Compose, Flutter and React Native builds on the phone itself, and the agent can drive them. Builds target arm64 phones.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Connect to PC and Server Mode</h3>
-      <p>Pair with <a href="https://github.com/Spidertox-Labs/Antitox-vscode-extension">AntiTox Code for VS Code</a> (<a href="https://marketplace.visualstudio.com/items?itemName=spidertox.antitox-vscode-extension">VS Code Marketplace</a>) and the same chats live on phone and PC. Or run the bridge and agents on your own VPS and keep the phone light — see <a href="#server-mode">Server mode</a>.</p>
-    </td>
-  </tr>
-</table>
+### Agents
+
+| Agent | In short |
+| :--- | :--- |
+| [**Antigravity**](user_docs/03-agents-and-models.md) | Google's official `agy` CLI on your Google plan: live quota, security presets and cloud agents. |
+| [**Claude Code**](user_docs/03-agents-and-models.md) | Anthropic's official `claude` CLI: your Claude plan or Console account, or OpenRouter, Kimi, DeepSeek and GLM with your own key. |
+| [**OpenCode**](user_docs/03-agents-and-models.md) | The open-source agent: 200+ providers, local models with Ollama or LM Studio, and free models with no account. |
+| [**Codex**](user_docs/03-agents-and-models.md) | OpenAI's official `codex` CLI with your ChatGPT account: plan mode, `/review`, subagents and queued messages. |
+| [**DeepSeek Harness**](user_docs/03-agents-and-models.md) | DeepSeek's `dsh`: 24 built-in providers or your own OpenAI, Anthropic or Gemini endpoint. In the normal (arm64) app for now. |
+
+Plus any **ACP agent** you add in **Settings → Agents** (each agent stays off until you turn it on).
+
+### Chat and voice
+
+- [**Chat**](user_docs/02-chat-and-ai-conversations.md): streaming replies, collapsible thinking with text selection, tool cards, diffs, `/btw` side questions, approvals, custom folders, offline queue and slash commands.
+- [**Edith**](user_docs/11-edith-voice-assistant.md): use the whole app hands-free by voice and hand over long tasks, even with the screen off ([docs/edith.md](docs/edith.md)).
+- [**Teams**](user_docs/03-agents-and-models.md): AI members you work with like colleagues, each with a role, a memory and their own agent.
+- **Global context and agent memory**: standing instructions and shared memory across every agent.
+
+### Build on the phone
+
+- [**Linux terminal**](user_docs/05-terminal-and-shell.md): Termux packages with `pkg`/`apt`, Python, Node.js, Git and Go. No root and no proot.
+- [**Code editor and Git**](user_docs/04-projects-and-ide.md): multi-tab touch-friendly editor, diffs, commit, pull and push, plus [GitHub](user_docs/08-github-integration.md) sign-in.
+- [**Browser**](user_docs/06-browser-and-web-preview.md): preview local dev servers, let the agent drive tabs/pages via MCP, or connect Playwright/Puppeteer.
+- [**Build Android apps**](user_docs/17-android-development.md): Kotlin / Jetpack Compose, Flutter and React Native builds on the phone (arm64).
+- [**Ubuntu chroot**](docs/chroot.md): on rooted phones, a real Ubuntu with `apt`, `glibc` and `sudo` at full speed.
+- **Linux desktop**: XFCE or LXQt and Linux GUI apps through Termux:X11.
+- **Checkpoints**: hidden snapshots before messages so you can undo what an agent changed.
+
+### Tools for your agents
+
+- [**Built-in MCP servers**](user_docs/09-mcp-servers-and-tools.md): one-tap presets for Browser, Terminal, Android, Notes, Edith, Theme, Plugins, Stitch and REA.
+- [**Plugins and skills**](user_docs/10-plugins-and-skills.md): extend agents from a ZIP or GitHub repository ([Plugin SDK](extension_docs/README.md)).
+- [**Mini apps**](user_docs/18-mini-apps.md): small apps built by an agent or installed from the store, running like native Android apps.
+- [**Reverse engineering (REA)**](user_docs/16-reverse-engineering-rea.md): unpack and inspect APKs, Flutter, React Native and native code.
+- **Android automation**: agents tap, type and read the phone, or use apps on a hidden virtual screen (beta).
+- **Network Interceptor**: inspect, edit and replay app traffic, and let agents read it.
+- [**SOCA (Open Computer Agent)**](https://github.com/spidertox/SOCA): std-only Rust + KSHANA computer-use runtime & policy engine targeting AntiTox Code's `/android` and `/browser` MCP bridge (in-app UI integration planned after the next stable release).
+
+### Your phone, your way
+
+- [**Files, notes & PDF reader**](user_docs/07-files-and-notes.md): share to chat, voice notes with background recording, PDF preview/region crop, and notes/to-dos.
+- **Connect to PC and [Server mode](#server-mode)**: pair with [AntiTox Code for VS Code](https://github.com/Spidertox-Labs/Antitox-vscode-extension) ([VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=spidertox.antitox-vscode-extension)) or run the bridge on your own VPS.
+- **Themes, pets & widgets**: light/dark/custom themes, floating pets, quick-action widgets, chat presets and **Private Space** kept out of agents' reach.
+
+<br>
+
+## Screenshots
+
+> Fresh **AntiTox Code** screenshots will be added here soon.
+
+<!-- SCREENSHOT-SLOT: replace these placeholders with real AntiTox Code phone screenshots -->
+<!--
+| Chat & Thinking | Agents & Quota | Code Editor | Linux Terminal |
+| :---: | :---: | :---: | :---: |
+| ![Chat](docs/readme/screens/antitox-chat.webp) | ![Agents](docs/readme/screens/antitox-agents.webp) | ![Editor](docs/readme/screens/antitox-editor.webp) | ![Terminal](docs/readme/screens/antitox-terminal.webp) |
+
+| Browser & MCP | Settings & Themes | PDF & Share | Edith Voice |
+| :---: | :---: | :---: | :---: |
+| ![Browser](docs/readme/screens/antitox-browser.webp) | ![Settings](docs/readme/screens/antitox-settings.webp) | ![PDF](docs/readme/screens/antitox-pdf.webp) | ![Edith](docs/readme/screens/antitox-edith.webp) |
+-->
 
 <br>
 
@@ -177,7 +196,11 @@ Get up and running in three steps:
 
 ### 1. Download and Install
 
-Download the latest APK from [GitHub Releases](https://github.com/Spidertox-Labs/Antitox-Code/releases) and install it. There is one app, package name `ai.intelli`; it does not need the Termux app and can be installed next to it.
+Download the latest APK from [GitHub Releases](https://github.com/Spidertox-Labs/Antitox-Code/releases). Coming from the old `com.termux` build? See [Migrating from the Old Build](#migrating-from-the-old-build). For full setup steps, see the [Getting Started guide](user_docs/01-getting-started-and-onboarding.md) and [Website docs](https://antitox-code.pages.dev/guide).
+
+**Termux inside, not a Termux fork.** The app is written from scratch and uses Termux's terminal libraries, bootstrap and packages. It installs as `ai.intelli` next to the Termux app, and rewrites each package for its own path instead of using proot, so everything runs at full speed.
+
+**How it works:** the app talks to a local Go server ([`agy_ide_bridge`](agy_ide_bridge/)), which starts the agents and relays their work — see [Architecture](#architecture).
 
 <details>
 <summary><b>"App not installed" / "package appears to be invalid"?</b></summary>
@@ -198,6 +221,7 @@ On first launch, turn on the agents you want in **Settings → Agents** and sign
 | **Claude Code** | Anthropic's official `claude` CLI, one process per chat over stream-json | Claude subscription or Anthropic Console |
 | **OpenCode** | The open-source agent, through the bridge, with its own providers | API key, device-code sign-in, or free models |
 | **Codex** | OpenAI's official `codex` CLI over its `app-server` protocol | ChatGPT account |
+| **DeepSeek Harness** | DeepSeek's `dsh` (24 built-in providers or custom OpenAI/Anthropic/Gemini endpoints, arm64) | Provider API key |
 
 AntiTox Code does not include these tools — you install each one from its official source, and your use is covered by that provider's own terms, the same as in a terminal.
 
@@ -378,6 +402,7 @@ AntiTox Code *(formerly Intelli)* comes in parts that link to each other:
 | **Antitox Browser Bridge** (Chrome extension) | Lets agents in AntiTox Code for VS Code use your real Chrome. Not needed by the Android app, which has its own browser. | [Spidertox-Labs/Antitox-browser-extension](https://github.com/Spidertox-Labs/Antitox-browser-extension) · not in the Chrome Web Store yet: installed with *Load unpacked* from AntiTox Code for VS Code |
 | **Antitox Languages** | The app's translations, made by the people who use it and downloaded from **Settings → Language → Get more languages** (the app ships only English). | [Spidertox-Labs/Antitox-languages](https://github.com/Spidertox-Labs/Antitox-languages) |
 | **Antitox mini apps** | The official mini apps (Habits, Pocket Notes, Sky, Gallery, Focus, Dev Toolbox, Explorer, Showcase), installed from **Mini Apps → Get apps**, plus the guide to building and publishing your own. These are for showcase only, not for use, and will be removed in future. | [Spidertox-Labs/Antitox-mini-apps](https://github.com/Spidertox-Labs/Antitox-mini-apps) |
+| **SOCA** | SpiderTox Labs Open Computer Agent: std-only Rust + KSHANA computer-use runtime, policy engine, and localhost HTTPS model proxy for Android. | [spidertox/SOCA](https://github.com/spidertox/SOCA) |
 
 **Other similar apps:** AntiTox Code not the right fit? [**Mobile Harness**](https://github.com/techjarves/Mobile-Harness) runs Claude Code, DeepSeek and Antigravity agents in an Ubuntu (PRoot) workspace, and [**AndroidHarness**](https://github.com/Sanuu7/AndroidHarness) is a native app with its own coding agent, free built-in models and offline models.
 

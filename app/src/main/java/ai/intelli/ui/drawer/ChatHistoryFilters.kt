@@ -1,6 +1,9 @@
 package ai.intelli.ui.drawer
 
 import ai.intelli.domain.model.AgentKind
+import ai.intelli.domain.model.ChatGrouping
+import ai.intelli.domain.model.ChatFolderIndex
+import ai.intelli.data.folders.FolderStyle
 import ai.intelli.i18n.L
 import ai.intelli.theme.ModernUi
 import ai.intelli.ui.components.*
@@ -63,11 +66,14 @@ internal fun ChatHistoryFilters(
     folders: HistoryFolders,
     filter: HistoryFilter,
     onFilter: (HistoryFilter) -> Unit,
-    grouped: Boolean,
+    grouping: ChatGrouping,
+    categories: ChatFolderIndex,
+    style: FolderStyle,
     archived: Boolean,
-    onToggleGrouping: () -> Unit,
+    onGrouping: (ChatGrouping) -> Unit,
     onToggleArchive: () -> Unit
 ) {
+    val actions = LocalFolderActions.current
     val source = filter.source
     val title = source.label()
     val mono = ModernUi.monochromeFilters
@@ -99,10 +105,18 @@ internal fun ChatHistoryFilters(
                 }
             }
             ChatMenuDivider()
-            ChatMenuRow(
-                if (grouped) L.drawer.chatHistoryDrawer.disableWorkspaceGrouping else L.drawer.chatHistoryDrawer.groupByWorkspace,
-                Icons.Outlined.FolderOpen, active = grouped
-            ) { pick(onToggleGrouping) }
+            ChatGrouping.entries.forEach { mode ->
+                FilterOption(mode.labelText(), grouping == mode, { pick { onGrouping(mode) } }) {
+                    Icon(if (mode == ChatGrouping.FOLDER) Icons.Outlined.Folder else if (mode == ChatGrouping.PROJECT)
+                        Icons.Outlined.FolderOpen else Icons.Outlined.Forum, null, Modifier.size(20.dp))
+                }
+            }
+            if (actions != null) {
+                ChatMenuRow(L.folders.manage, Icons.Outlined.FolderCopy) { pick { actions.manage() } }
+                if (!style.filter) ChatMenuRow(L.folders.filter, Icons.Outlined.Folder) {
+                    pick { actions.showFilter = true }
+                }
+            }
             ChatMenuRow(
                 if (archived) L.drawer.chatHistoryDrawer.showChats else L.drawer.chatHistoryDrawer.showArchivedChats,
                 Icons.Outlined.Archive, active = archived
@@ -129,6 +143,46 @@ internal fun ChatHistoryFilters(
                         Icon(Icons.Outlined.Folder, null, Modifier.size(20.dp), tint = if (filter.folder == key) primary else ink)
                     }
                 }
+            }
+        }
+    }
+    if (actions != null && (style.filter || filter.category != null || actions.showFilter)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val selected = filter.category
+            val name = when (selected) {
+                null -> L.folders.all
+                NO_FOLDER -> L.drawer.chatHistoryDrawer.general
+                else -> categories.byId[selected]?.name ?: L.folders.all
+            }
+            FilterTitle(name, Modifier.weight(1f), primary = true) { pick ->
+                fun select(id: String?) = pick {
+                    actions.showFilter = false
+                    onFilter(filter.copy(category = id))
+                }
+                FilterOption(L.folders.all, selected == null, { select(null) }) {
+                    Icon(Icons.Outlined.FolderCopy, null, Modifier.size(20.dp))
+                }
+                FilterOption(L.drawer.chatHistoryDrawer.general, selected == NO_FOLDER, { select(NO_FOLDER) }) {
+                    Icon(Icons.Outlined.FolderOpen, null, Modifier.size(20.dp))
+                }
+                categories.folders.forEach { f ->
+                    FilterOption(f.name, selected == f.id, { select(f.id) }) {
+                        FolderGlyph(f, style, Modifier.size(20.dp))
+                    }
+                }
+                ChatMenuDivider()
+                ChatMenuRow(L.folders.manage, Icons.Outlined.FolderCopy) { pick { actions.manage() } }
+            }
+            FilterTitle(grouping.labelText(), Modifier.weight(1f), primary = false) { pick ->
+                ChatGrouping.entries.forEach { mode ->
+                    FilterOption(mode.labelText(), grouping == mode, { pick { onGrouping(mode) } }) {
+                        Icon(if (mode == ChatGrouping.PROJECT) Icons.Outlined.FolderOpen else if (mode == ChatGrouping.FOLDER)
+                            Icons.Outlined.Folder else Icons.Outlined.Forum, null, Modifier.size(20.dp))
+                    }
+                }
+            }
+            IconButton({ actions.manage() }, Modifier.size(40.dp)) {
+                Icon(Icons.Outlined.FolderCopy, L.folders.manage, Modifier.size(20.dp))
             }
         }
     }
@@ -282,4 +336,10 @@ internal fun edithTint(monochrome: Boolean): Modifier {
     if (!monochrome) return Modifier
     val grey = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) }
     return Modifier.graphicsLayer { colorFilter = grey }
+}
+
+private fun ChatGrouping.labelText() = when (this) {
+    ChatGrouping.DATE -> L.folders.byDate
+    ChatGrouping.PROJECT -> L.folders.byProject
+    ChatGrouping.FOLDER -> L.folders.byFolder
 }

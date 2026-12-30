@@ -246,3 +246,66 @@ First identify the agent, model, connection and exact message. Check whether the
 For display issues check Appearance for themes, fonts, text size and glass effects. Chat & navigation controls message details, shortcuts and layout. A solid menu can be a device fallback.
 For recovery, open Settings → Data & recovery. Project checkpoints help restore project files. Backups concern the supported environment. Protection contains safeguards against accidental data loss. Confirm which data and which host are involved before choosing a recovery method.
 For connection problems distinguish the IDE bridge, the agent process and the provider. A working terminal does not establish that the model is authenticated. Check About & help for app information, updates and troubleshooting. Avoid recommending a reset or reinstall as a first step. Check what a backup includes before removing any data.
+
+
+## Read a PDF and ask about a page
+
+Open a PDF attachment or choose **View in Antitox Code** in Files. Swipe up or down at page fit, use Previous and Next, or enter a page number and tap Go. Antitox Code remembers the page on this phone. On Android 15 or later, scroll the controls sideways to find text in searchable PDFs.
+
+Tap **Ask about page** to share a picture of one page. Pinch and pan first to share only the visible area. Check the image before sending. Use the external reader button for password-protected files, unsupported documents or files larger than 256 MB.
+
+## Share into a chat
+
+From Gallery, Files or another app, share text, links or files to Antitox Code. Choose **Add to chat**. Edit the message, choose the current conversation, search by chat or project, or pick an agent for a new chat. Choosing a chat starts copying attachments to its host. Review the chips and message in the composer, then send. Existing draft text stays above the shared text.
+
+## Listen to an audio file
+
+Tap a voice attachment or choose **Play in Antitox Code** for an audio file in Files. Tap the player title to expand it. Drag it vertically to move it. Scrub, skip ten seconds or change speed during playback. Use the notification to pause or close background playback. A paused player closes after five minutes.
+
+For a local file, **Ask AI** and **Transcribe** prepare a share for review. Transcribe asks your chosen agent and requires a model or tool that can read audio. For streamed audio, open the file through Files for those actions.
+
+## Record and recover voice notes
+
+Open **+ → Voice notes → Record** and allow microphone access. Recording continues with the screen locked. Pause, resume, save or discard from the notification or Voice notes. The voice attachment mic also uses this recorder. Dictation and live calls stay separate. Each recording stops at 8 MB.
+
+Saved and attached recordings stay in Voice notes on this device until deleted. Choose **Attach or save** to pick a chat or folder. Play a note to request transcription from an agent. After interruption, check Voice notes for recovered AAC audio. Only frames already written can be recovered. Keep the original until drafts and queued messages have been delivered.
+
+## Review a Mini App chat request
+
+**Prepare chat drafts** lets a Mini App propose text and files. Review the request, choose a conversation and check the composer. **Request an agent reply** separately allows an approved question in your current supported chat. Check the agent, conversation and question before tapping **Ask once**. This can use paid tokens. Review the answer for private information before tapping **Share reply**. Cancel to keep the answer out of the Mini App. Change permissions in the Mini App’s App info.
+
+## Quick actions and Screenshot & ask
+
+Add Antitox Code’s **Quick actions** tile in Android Quick Settings. Open it, then choose what the tile opens. To change it later, use **+ → Quick actions** in chat or long-press the Edith orb and choose **Quick actions**. Voice notes opens the recorder without starting the microphone.
+
+Use **Screenshot & ask** on an unlocked phone with Android 11 or later and the Antitox Code Android Automation accessibility service already active. Check the preview before choosing **Add to chat**. Protected windows may be blank or unavailable. Without that service, take an Android screenshot and share it to Antitox Code.
+
+## Add a Mini App or voice shortcut to a widget
+
+Add the **Quick actions** widget from the launcher. Choose individual Mini Apps, **Voice notes** or **Quick actions** in its setup. Move frequent buttons to the front. Resize the widget to fit more buttons. Reconfigure after renaming or removing a Mini App. Buttons open the selected destination and never grant permissions.
+
+## Start a chat from a preset
+
+In a non-cloud chat, select the intended model, project and agent permissions. Tap **+ → Chat presets → Create from current chat**. Name it, add instructions and optional tool preferences, and save. Remove a model, project or permission requirement with its × to follow the current choice. Tool preferences are visible instructions. They do not grant or revoke tool access.
+
+Choose **Use → Open draft** or **Add to chat → Use a chat preset** when sharing. This selects the saved project and model for a new chat. Check the draft and send it yourself. If the host or required permissions differ, reconnect or review the controls first. Presets stay on this device. Choose **Pin** for a launcher shortcut or add a preset to the Quick actions widget.
+
+## Queue a message while disconnected
+
+With the message queue and persistence enabled, type a regular message in an offline chat and tap the queue button. **Notify when ready** is selected initially. Choose **Manual** for no notification or **Send automatically** to allow delivery when this chat is ready. Automatic delivery can use model credits and tools. Slash commands require a connection.
+
+The queue uses the original chat, host, project, model and permission mode. Keep Antitox Code running and the chat selected for automatic delivery or notification. Open **+ → Offline messages** to find pending messages. After a restart, review the queue and use the arrow beside a message to send. Check the transcript before retrying an unconfirmed delivery. Return to the original project and model if they have changed. A queued copy of a file not yet uploaded must fit the queue’s 8 MB encoded media limit. Keep original voice notes and project files available.
+
+PDF search highlights matching text on the current result page. **Find next** continues to the next matching page and wraps at the end. Shared page images omit the highlights.
+
+If a new chat disappeared before its first send, open an idle chat with the same agent, host and project and an empty queue. In **+ → Offline messages**, choose **Recover here**. This moves the message to that chat’s queue with its current model and permission mode. Review and send manually. An unconfirmed send must be resolved in its original chat.
+
+Tap an incoming screenshot to inspect it at full size. In **Add to chat**, uncheck any files you want to leave out before selecting a destination. The same selection applies to chat presets.
+
+For a Mini App question in Codex, close any open side conversation first. The temporary question runs read-only and stops if it needs an approval. Use a reviewed draft for tasks that need tools or changes. Stay on the Mini App page while waiting for the reply.
+
+When adding many images, Antitox Code keeps up to 16 MB of encoded previews in a draft. It copies additional resized images as file attachments to the chosen host. For a model that needs images directly, send smaller batches. If the destination changes while files are waiting, return to the intended host and retry any failed chips.
+
+Search Settings for **Pin Quick actions** or **Pin Voice notes** to add a single launcher shortcut. Pinning does not start the microphone or take a screenshot.
+
+For a diagram or paragraph, tap **Select area**, drag across the page and tap **Ask about selection**. Drag again to adjust the selection. The reader renders that area from the PDF and shows the image before sharing.

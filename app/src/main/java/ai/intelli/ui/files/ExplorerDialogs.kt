@@ -307,6 +307,8 @@ internal fun openOptionsFor(entry: ExplorerEntry, ideAvailable: Boolean, content
     )
     val preview = when {
         !allowPreview -> null
+        k == FileKind.AUDIO -> OpenOption(OpenChoice.PREVIEW, Icons.Outlined.MusicNote, L.files.explorerDialogs.playInIntelli, L.capture.playerHint, recommended = true)
+        k == FileKind.PDF -> OpenOption(OpenChoice.PREVIEW, Icons.Outlined.PictureAsPdf, L.files.explorerDialogs.viewInIntelli, L.capture.previewPdf, recommended = true)
         k == FileKind.MARKDOWN -> OpenOption(OpenChoice.PREVIEW, Icons.Outlined.Visibility, L.common.preview, L.files.explorerDialogs.renderedMarkdown, recommended = false)
         k == FileKind.VIDEO -> OpenOption(OpenChoice.PREVIEW, Icons.Outlined.SmartDisplay, L.files.explorerDialogs.playInIntelli, L.files.explorerDialogs.builtInPlayerFullScreenSeek, recommended = true)
         k == FileKind.IMAGE && !textual -> OpenOption(OpenChoice.PREVIEW, Icons.Outlined.Image, L.files.explorerDialogs.viewInIntelli, L.files.explorerDialogs.builtInViewerZoomSaveShare, recommended = true)
