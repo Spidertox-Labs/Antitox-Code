@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="92" viewBox="0 0 1000 92" role="img" aria-label="AntiTox Code highlights: 5 built-in AI agents, native Linux, 10 MCP servers, 20 language packs, open source GPLv3 v2.0.18">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0B1024"/><stop offset="100%" stop-color="#060914"/></linearGradient>
+  <linearGradient id="rail" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#22D3EE"/><stop offset="50%" stop-color="#A855F7"/><stop offset="100%" stop-color="#B6FF3B"/></linearGradient>
+</defs>
+<style>.m{font-family:"JetBrains Mono","SFMono-Regular",ui-monospace,Menlo,Consolas,monospace}.s{font-family:Inter,"Segoe UI",ui-sans-serif,system-ui,-apple-system,sans-serif}.k{font-size:8.4px;font-weight:700;letter-spacing:1.3px;fill:#8EA0BF}.v{font-size:15px;font-weight:800;letter-spacing:-0.2px}.d{font-size:8.1px;font-weight:500;fill:#7C8AA8}</style>
+<path d="M8.0,8.0 L186.8,8.0 L196.8,18.0 L196.8,84.0 L18.0,84.0 L8.0,74.0 L8.0,8.0 Z" fill="url(#bg)" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="1.1"/>
+<line x1="20.0" y1="8" x2="180.8" y2="8" stroke="#22D3EE" stroke-width="2.2"/>
+<circle cx="25.0" cy="26" r="4" fill="#083344" stroke="#22D3EE" stroke-width="1"/>
+<circle cx="25.0" cy="26" r="1.6" fill="#22D3EE"/>
+<text x="35.0" y="29" class="m k">AI AGENTS</text>
+<text x="22.0" y="53" class="s v" fill="#F8FAFC">5 BUILT-IN</text>
+<text x="22.0" y="70" class="m d">agy · claude · codex · dsh +more</text>
+<path d="M206.8,8.0 L385.6,8.0 L395.6,18.0 L395.6,84.0 L216.8,84.0 L206.8,74.0 L206.8,8.0 Z" fill="url(#bg)" stroke="#B6FF3B" stroke-opacity="0.55" stroke-width="1.1"/>
+<line x1="218.8" y1="8" x2="379.6" y2="8" stroke="#B6FF3B" stroke-width="2.2"/>
+<circle cx="223.8" cy="26" r="4" fill="#1A2E05" stroke="#B6FF3B" stroke-width="1"/>
+<circle cx="223.8" cy="26" r="1.6" fill="#B6FF3B"/>
+<text x="233.8" y="29" class="m k">ENVIRONMENT</text>
+<text x="220.8" y="53" class="s v" fill="#F8FAFC">NATIVE LINUX</text>
+<text x="220.8" y="70" class="m d">No root · No proot · pkg/apt</text>
+<path d="M405.6,8.0 L584.4,8.0 L594.4,18.0 L594.4,84.0 L415.6,84.0 L405.6,74.0 L405.6,8.0 Z" fill="url(#bg)" stroke="#C084FC" stroke-opacity="0.55" stroke-width="1.1"/>
+<line x1="417.6" y1="8" x2="578.4" y2="8" stroke="#C084FC" stroke-width="2.2"/>
+<circle cx="422.6" cy="26" r="4" fill="#2E1065" stroke="#C084FC" stroke-width="1"/>
+<circle cx="422.6" cy="26" r="1.6" fill="#C084FC"/>
+<text x="432.6" y="29" class="m k">AUTOMATION</text>
+<text x="419.6" y="53" class="s v" fill="#F8FAFC">10 MCP SERVERS</text>
+<text x="419.6" y="70" class="m d">Browser · Android · Edith · REA</text>
+<path d="M604.4,8.0 L783.2,8.0 L793.2,18.0 L793.2,84.0 L614.4,84.0 L604.4,74.0 L604.4,8.0 Z" fill="url(#bg)" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.1"/>
+<line x1="616.4" y1="8" x2="777.2" y2="8" stroke="#38BDF8" stroke-width="2.2"/>
+<circle cx="621.4" cy="26" r="4" fill="#0C2D48" stroke="#38BDF8" stroke-width="1"/>
+<circle cx="621.4" cy="26" r="1.6" fill="#38BDF8"/>
+<text x="631.4" y="29" class="m k">LANGUAGES</text>
+<text x="618.4" y="53" class="s v" fill="#F8FAFC">20 PACKS</text>
+<text x="618.4" y="70" class="m d">EN + ta/te/ru 97% &amp; more</text>
+<path d="M803.2,8.0 L982.0,8.0 L992.0,18.0 L992.0,84.0 L813.2,84.0 L803.2,74.0 L803.2,8.0 Z" fill="url(#bg)" stroke="#A78BFA" stroke-opacity="0.55" stroke-width="1.1"/>
+<line x1="815.2" y1="8" x2="976.0" y2="8" stroke="#A78BFA" stroke-width="2.2"/>
+<circle cx="820.2" cy="26" r="4" fill="#1E1B4B" stroke="#A78BFA" stroke-width="1"/>
+<circle cx="820.2" cy="26" r="1.6" fill="#A78BFA"/>
+<text x="830.2" y="29" class="m k">PACKAGE ID</text>
+<text x="817.2" y="53" class="s v" fill="#F8FAFC">ai.intelli</text>
+<text x="817.2" y="70" class="m d">GPLv3 · Open Source · v2.0.18</text>
+<rect x="8" y="89" width="984" height="1.5" fill="url(#rail)" opacity="0.5"/>
+</svg>

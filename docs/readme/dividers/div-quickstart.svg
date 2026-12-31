@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="56" viewBox="0 0 1000 56" role="img" aria-label="QUICKSTART &amp; MORE INSIDE — 3-STEP SETUP // PLUGINS // CHROOT // TERMUX API">
+<defs>
+  <linearGradient id="dBg" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#070B1A"/>
+    <stop offset="55%" stop-color="#0B0E20"/>
+    <stop offset="100%" stop-color="#080614"/>
+  </linearGradient>
+  <linearGradient id="dLine" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#38BDF8"/>
+    <stop offset="55%" stop-color="#8B5CF6"/>
+    <stop offset="100%" stop-color="#B6FF3B"/>
+  </linearGradient>
+  <pattern id="dScan" width="4" height="4" patternUnits="userSpaceOnUse">
+    <line x1="0" y1="0" x2="4" y2="0" stroke="#94A3B8" stroke-width="0.6" stroke-opacity="0.06"/>
+  </pattern>
+</defs>
+<style>
+  .m{font-family:"JetBrains Mono","SFMono-Regular",ui-monospace,Menlo,Consolas,monospace}
+  .s{font-family:Inter,"Segoe UI",ui-sans-serif,system-ui,-apple-system,sans-serif}
+</style>
+<path d="M1.0,5.0 L987.0,5.0 L999.0,17.0 L999.0,51.0 L13.0,51.0 L1.0,39.0 L1.0,5.0 Z" fill="url(#dBg)" stroke="url(#dLine)" stroke-opacity="0.58" stroke-width="1.2"/>
+<path d="M1.0,5.0 L987.0,5.0 L999.0,17.0 L999.0,51.0 L13.0,51.0 L1.0,39.0 L1.0,5.0 Z" fill="url(#dScan)"/>
+<path d="M10.0,12.0 L59.0,12.0 L66.0,19.0 L66.0,44.0 L17.0,44.0 L10.0,37.0 L10.0,12.0 Z" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.85" stroke-width="1"/>
+<text x="38.0" y="32.5" text-anchor="middle" class="m" font-size="13" font-weight="800" fill="#38BDF8" letter-spacing="1.2">04</text>
+<text x="80" y="29" class="s" font-size="16" font-weight="800" fill="#F8FAFC" letter-spacing="0.8">QUICKSTART &amp; MORE INSIDE</text>
+<text x="80" y="43" class="m" font-size="8.6" font-weight="600" fill="#7C8AA8" letter-spacing="1.3">3-STEP SETUP // PLUGINS // CHROOT // TERMUX API</text>
+<line x1="560" y1="28" x2="950" y2="28" stroke="url(#dLine)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 5"/>
+<circle cx="964" cy="28" r="4.5" fill="#B6FF3B" fill-opacity="0.22"/>
+<circle cx="964" cy="28" r="2.2" fill="#B6FF3B"/>
+<path d="M1,4 L1,18" fill="none" stroke="#38BDF8" stroke-width="2.4"/>
+<path d="M999,38 L999,52" fill="none" stroke="#B6FF3B" stroke-width="2.4"/>
+</svg>
