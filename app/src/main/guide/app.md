@@ -47,7 +47,9 @@ Check **Failed** for tool errors and commands left unresolved at the end of a re
 
 ## Chat wallpaper
 Chat starts with no wallpaper. Open Settings → Appearance → Chat wallpaper and scroll below Fade. Tap a scene to apply it immediately. The selected scene has a checkmark. Choose None for a plain chat or Follow light and dark mode for Mountain Mist in light mode and Nebula in dark mode.
-Use Choose picture to pick a photo. Intelli keeps a local copy that you can select again with My picture. Adjust Fade below the preview to make text easier to read. Photos and built-in scenes have separate fade settings. Soften the picture blurs the whole photo. For blur behind the chat controls, use Settings → Appearance → Glass & motion → Glass effects on a supported device.
+Use Choose picture to pick a photo. Antitox Code keeps a local copy that you can select again with My picture. Adjust Fade below the preview to make text easier to read. Photos and built-in scenes have separate fade settings. Soften the picture blurs the whole photo. For blur behind the chat controls, use Settings → Appearance → Glass & motion → Glass effects on a supported device.
+
+In **Glass & motion**, set **Blur strength** to 0% to turn **Glass effects** off. Turning it back on restores a nonzero strength. **Translucent chat header** and **Translucent message box** let the wallpaper show through independently, even with glass off. Turn either off for a solid background. The expanded editor is always solid.
 
 ## Menu expansion
 
@@ -248,11 +250,22 @@ For recovery, open Settings → Data & recovery. Project checkpoints help restor
 For connection problems distinguish the IDE bridge, the agent process and the provider. A working terminal does not establish that the model is authenticated. Check About & help for app information, updates and troubleshooting. Avoid recommending a reset or reinstall as a first step. Check what a backup includes before removing any data.
 
 
+## Repeated microphone beeps in Edith
+On Android 13 and later, Edith asks compatible speech services to keep listening across pauses for the wake phrase and follow-up replies. Some services still beep each time they restart. To stop listening for the wake phrase, go to **Settings → Edith → Wake Edith → Trigger** and choose **Button / tile / headset**.
+
+Under **Edith → Listening & sending → Follow-up**, set **After Edith speaks, listen for your reply** to **Never** to stop automatic follow-ups. **Tones when the microphone opens and closes** controls only Edith’s own sounds. Android’s speech service can still play its own tone.
+
 ## Read a PDF and ask about a page
 
-Open a PDF attachment or choose **View in Antitox Code** in Files. Swipe up or down at page fit, use Previous and Next, or enter a page number and tap Go. Antitox Code remembers the page on this phone. On Android 15 or later, scroll the controls sideways to find text in searchable PDFs.
+Open a PDF attachment or choose **View in Antitox Code** in Files. Scroll vertically across page breaks. Tap the page counter, type a page number or drag the slider and tap **Go**. You can also use **Previous** and **Next**. Antitox Code remembers your page on this phone.
 
-Tap **Ask about page** to share a picture of one page. Pinch and pan first to share only the visible area. Check the image before sending. Use the external reader button for password-protected files, unsupported documents or files larger than 256 MB.
+Tap the sliders at the top to open **Reading mode**. Choose **Continuous vertical** or **Single page** for horizontal swipes. Choose **Original**, **Sepia** or **Night** under **Page color**. These choices apply to future PDFs on this device.
+
+On Android 15 or later, tap the search icon, enter text and tap **Find next**. Search highlights the results on one page at a time and wraps at the end.
+
+Tap **Ask about page** to share an image of a page. Pinch to zoom and pan to use **Ask about visible area**. Tap the crop icon (**Select area**) and drag over one page for a precise region. Drag again to adjust, then tap **Ask about selection**. Review the image before sending. Page colors and search highlights stay out of the export.
+
+Use the external reader button for password-protected files, unsupported documents or files larger than 256 MB.
 
 ## Share into a chat
 
@@ -295,8 +308,6 @@ Choose **Use → Open draft** or **Add to chat → Use a chat preset** when shar
 With the message queue and persistence enabled, type a regular message in an offline chat and tap the queue button. **Notify when ready** is selected initially. Choose **Manual** for no notification or **Send automatically** to allow delivery when this chat is ready. Automatic delivery can use model credits and tools. Slash commands require a connection.
 
 The queue uses the original chat, host, project, model and permission mode. Keep Antitox Code running and the chat selected for automatic delivery or notification. Open **+ → Offline messages** to find pending messages. After a restart, review the queue and use the arrow beside a message to send. Check the transcript before retrying an unconfirmed delivery. Return to the original project and model if they have changed. A queued copy of a file not yet uploaded must fit the queue’s 8 MB encoded media limit. Keep original voice notes and project files available.
-
-PDF search highlights matching text on the current result page. **Find next** continues to the next matching page and wraps at the end. Shared page images omit the highlights.
 
 If a new chat disappeared before its first send, open an idle chat with the same agent, host and project and an empty queue. In **+ → Offline messages**, choose **Recover here**. This moves the message to that chat’s queue with its current model and permission mode. Review and send manually. An unconfirmed send must be resolved in its original chat.
 
