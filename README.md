@@ -73,7 +73,7 @@ Chat with coding agents, edit projects, run real Linux commands and preview live
 [![Latest Beta](https://img.shields.io/github/v/release/Spidertox-Labs/Antitox-Code?include_prereleases&style=flat-square&label=Latest%20Beta&color=38BDF8&logo=github&logoColor=white)](https://github.com/Spidertox-Labs/Antitox-Code/releases)
 [![Package](https://img.shields.io/badge/Package-ai.intelli-5B21B6?style=flat-square)](#download)
 
-<p><strong><!-- downloads-total -->951<!-- /downloads-total --> total downloads · Package <code>ai.intelli</code></strong><br>
+<p><strong><!-- downloads-total -->1,207<!-- /downloads-total --> total downloads · Package <code>ai.intelli</code></strong><br>
 <sub>Sets up its own Linux environment · No root required · Installs next to the real Termux app</sub></p>
 
 ![Antitox Code (formerly Intelli AI) APK downloads by version](docs/readme/downloads.svg)
