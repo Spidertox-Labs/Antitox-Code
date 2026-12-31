@@ -1,16 +1,12 @@
 {
-  "version_code": 162,
-  "version_name": "2.0.17",
+  "version_code": 170,
+  "version_name": "2.0.18",
   "min_supported_version_code": 2,
   "changelog": [
-    "ACP Fix: ACP agents now start with a single protocol v1 handshake. The bridge previously tried draft protocol v2 first, which most ACP agents do not speak, so agents failed to start. Note: Codex and Claude Code still need their CLIs installed in the terminal, and Antigravity needs its Google login completed.",
-    "Crash Fix: fixed the real cause of the startup crash in v2.0.13-v2.0.15. The chat screen's content captured so many values that its generated method exceeded Android's 255-register limit and the app was rejected on launch. Those values are now declared inside the screen instead. If the app crashes when you open it, update to this version (2.0.16).",
-    "DeepSeek Harness (DSH) & Custom Providers: added DeepSeek Harness as a built-in agent, custom OpenAI/Anthropic endpoints for Codex and OpenCode with replay-masked API keys, and CLI uninstall that keeps chats, settings, and logins",
-    "AI Teams, Virtual Screen & Pets: added Teams (members, templates, 1:1 DMs, group chats, tasks, and routines), Android Virtual Screen via ADB/Shizuku/root, and Picture Pets with floating badge and Pet Store support",
-    "Universal Message Queue & Chat UX: added persistent pause/edit/reorder message queue across all 7 agents (including Local and ACP), Chat Read Aloud with sentence/word highlight, expandable composer, step grouping, agent logos, actionable notifications, and unified onboarding wizard",
-    "Long-Chat Memory & Performance: added windowed pagination (FeedWindow, ChatTails, PagedTurns), shortened tool output previews expanded on tap, background image thumbnail loading, and incremental memory sync",
-    "Browser Automation & Deep Settings Search: added file/camera uploads, Playwright/Puppeteer DevTools endpoint (CDP), resource blocking, terminal custom fonts, Developer Options, and compile-time settings search with scroll-and-highlight",
-    "Security, Stability & 16 KB Support: upgraded Go bridge to 1.26.12 with git/archive hardening and procgroup cleanup, added 16 KB-aligned Termux terminal JNI (NDK 27.1.12297006), netcap 1.1.1, ASCII HTTP reason and foreground-service crash guards, and automatic chroot DNS refresh"
+    "Antitox Code Rebrand & Static Splash: renamed the user-facing app name to Antitox Code (keeping package ai.intelli), removed the temporary App Name Choice dialog, added the static extra-bold Antitox Code splash wordmark, updated companion/store links to Spidertox-Labs/*, and adopted dual APK naming (Antitox-Code-v* alongside legacy Intelli-v* aliases).",
+    "v3.0.0-beta.7 to beta.10 Sync (PR #35 & #36): added termux-mirrors CLI/sheet, MCP disable config, single-use /__intelli/login link, RequestUsage context and prompt cache meter, Codex subagents & per-server MCP timeout, wide Markdown Cards/Grid tables, sharper image zoom with Reset Zoom, immediate send + Stop draft restore, floating pet Talk-to-Edith & earbud wake, AgyTaskTurn cloud completion guard, chat chime, live Settings previews, /btw side questions, queue steering, cloud recovery, and bounded exports.",
+    "v3.0.0-beta.11 & /btw Markdown Sync (PR #37): added custom chat folders with long-press menu and drag-to-folder, thinking-block selection, isolated PDF reader (continuous/single-page, Sepia/Night, search, zoom, region share), redesigned AttachmentSelectorBottomSheet, ShareToChat, ChatPresets, offline queue/recovery count fix, unified AudioPlayback + background VoiceNotes, Mini App chat.draft/chat.ask, QuickCapture/CaptureTile/widgets, blur 0% glass disable with independent header/composer transparency, Android 13+ segmented Edith speech, AGY background MCP approval preservation, and /btw Markdown rendering.",
+    "Docs, Assets & Support: refreshed README with 5-agent table (including DeepSeek Harness dsh) and SOCA, futuristic cyber-HUD downloads graph, upgraded YouTube promo poster, one-time Happy New Year 2027 popup, Discord Nitro support ID (krishna_07728), ACP procgroup cleanup, and notification retries."
   ],
   "is_critical": false,
   "beta": {
