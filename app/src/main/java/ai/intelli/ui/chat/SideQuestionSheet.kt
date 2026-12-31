@@ -5,8 +5,20 @@ import ai.intelli.domain.model.Conversation
 import ai.intelli.data.remote.BridgeInfo
 import ai.intelli.data.remote.SlashCommandItem
 import ai.intelli.i18n.L
+import ai.intelli.theme.AppFontScale
+import ai.intelli.theme.ChatType
+import ai.intelli.theme.LocalAppFontScale
+import ai.intelli.theme.LocalChatType
 import ai.intelli.ui.agents.AgentSheetHeader
 import ai.intelli.ui.components.AppModalBottomSheet
+import ai.intelli.ui.components.CodeBlock
+import ai.intelli.ui.components.LocalFileLinkHandler
+import ai.intelli.ui.components.MarkdownBlock
+import ai.intelli.ui.components.MarkdownBlockView
+import ai.intelli.ui.components.SafeLinkPolicy
+import ai.intelli.ui.components.blockGap
+import ai.intelli.ui.components.isSelectableText
+import ai.intelli.ui.components.parseBasicMarkdown
 import ai.intelli.ui.components.rememberChatCopy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,6 +27,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
@@ -28,12 +41,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun sideQuestionCommand(vm: ChatViewModel): SlashCommandItem? {
@@ -58,7 +77,9 @@ internal fun sideQuestionHint(supported: Boolean, started: Boolean, agent: Agent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SideQuestionSheet(controller: SideQuestionController, chat: Conversation?, visible: Boolean) {
+internal fun SideQuestionSheet(
+    controller: SideQuestionController, chat: Conversation?, visible: Boolean, chatFontScale: Float = 1f
+) {
     val state by controller.state.collectAsState()
     val target = state.target ?: return
     if (target.chat != chat?.id || target.agent != chat.agent || target.workspace != chat.workspaceUri ||
@@ -67,6 +88,23 @@ internal fun SideQuestionSheet(controller: SideQuestionController, chat: Convers
         return
     }
     if (!visible || !state.open) return
+    // Carry this chat's link preferences and workspace into the sheet's separate window.
+    val chatUris = LocalUriHandler.current
+    val chatFiles = LocalFileLinkHandler.current
+    val webLinks = remember(chatUris) {
+        object : UriHandler {
+            override fun openUri(uri: String) {
+                if (SafeLinkPolicy.isSafeExternalWebUrl(uri)) chatUris.openUri(uri)
+            }
+        }
+    }
+    val fileLinks = remember(chatFiles, target) {
+        chatFiles.copy(onOpenFile = { path ->
+            if (target.sameHost() && SafeLinkPolicy.classify(path).kind == SafeLinkPolicy.LinkKind.FILE) {
+                chatFiles.onOpenFile(path)
+            }
+        })
+    }
     AppModalBottomSheet(
         onDismissRequest = controller::hide,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -75,6 +113,9 @@ internal fun SideQuestionSheet(controller: SideQuestionController, chat: Convers
         val input = remember { FocusRequester() }
         val list = rememberLazyListState()
         val copy = rememberChatCopy()
+        val density = LocalDensity.current
+        val scale = AppFontScale.forMessages(density.fontScale, LocalAppFontScale.current, chatFontScale)
+        val messageDensity = remember(density, scale) { Density(density.density, scale) }
         val colors = MaterialTheme.colorScheme
         val waiting = state.pending != null
         val send = {
@@ -114,9 +155,13 @@ internal fun SideQuestionSheet(controller: SideQuestionController, chat: Convers
                     items(state.history) { exchange ->
                         Column {
                             SidePrompt(exchange.question)
-                            // Deliberately inert. No live app, file, image, link or tool rendering.
-                            SelectionContainer {
-                                Text(exchange.answer.text, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyLarge)
+                            CompositionLocalProvider(
+                                LocalDensity provides messageDensity,
+                                LocalChatType provides ChatType.answer,
+                                LocalUriHandler provides webLinks,
+                                LocalFileLinkHandler provides fileLinks
+                            ) {
+                                SideAnswerMarkdown(exchange.answer.text)
                             }
                             if (exchange.answer.cleanupFailed) Text(L.chat.btw.agyCleanup, color = colors.error)
                             TextButton(onClick = { copy(L.chat.btw.title, exchange.answer.text) }) {
@@ -165,6 +210,34 @@ internal fun SideQuestionSheet(controller: SideQuestionController, chat: Convers
                 } else {
                     FilledIconButton(onClick = send, enabled = state.draft.isNotBlank()) {
                         Icon(Icons.AutoMirrored.Outlined.Send, L.common.send)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SideAnswerMarkdown(text: String) = key(text) {
+    // History is bounded and can shift by one. Never reuse a previous answer's links or selection.
+    val blocks by produceState<List<MarkdownBlock>?>(null) {
+        value = withContext(Dispatchers.Default) { parseBasicMarkdown(text) }
+    }
+    val parts = blocks
+    SelectionContainer(Modifier.padding(top = 12.dp)) {
+        if (parts.isNullOrEmpty()) {
+            Text(text, style = ChatType.answer.body)
+        } else {
+            Column(Modifier.fillMaxWidth()) {
+                parts.forEachIndexed { index, block ->
+                    if (index > 0) Spacer(Modifier.height(blockGap(parts[index - 1], block)))
+                    when {
+                        block is MarkdownBlock.Code -> DisableSelection {
+                            // CodeBlock owns its selection so expanding a long snippet stays safe.
+                            CodeBlock(block.code, block.language, Modifier.padding(start = (block.indent * 14).dp),
+                                sourceOnly = true)
+                        }
+                        block.isSelectableText || block is MarkdownBlock.HorizontalRule -> MarkdownBlockView(block)
                     }
                 }
             }

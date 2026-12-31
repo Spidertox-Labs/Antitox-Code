@@ -47,7 +47,9 @@ Check **Failed** for tool errors and commands left unresolved at the end of a re
 
 ## Chat wallpaper
 Chat starts with no wallpaper. Open Settings → Appearance → Chat wallpaper and scroll below Fade. Tap a scene to apply it immediately. The selected scene has a checkmark. Choose None for a plain chat or Follow light and dark mode for Mountain Mist in light mode and Nebula in dark mode.
-Use Choose picture to pick a photo. Intelli keeps a local copy that you can select again with My picture. Adjust Fade below the preview to make text easier to read. Photos and built-in scenes have separate fade settings. Soften the picture blurs the whole photo. For blur behind the chat controls, use Settings → Appearance → Glass & motion → Glass effects on a supported device.
+Use Choose picture to pick a photo. Antitox Code keeps a local copy that you can select again with My picture. Adjust Fade below the preview to make text easier to read. Photos and built-in scenes have separate fade settings. Soften the picture blurs the whole photo. For blur behind the chat controls, use Settings → Appearance → Glass & motion → Glass effects on a supported device.
+
+In **Glass & motion**, set **Blur strength** to 0% to turn **Glass effects** off. Turning it back on restores a nonzero strength. **Translucent chat header** and **Translucent message box** let the wallpaper show through independently, even with glass off. Turn either off for a solid background. The expanded editor is always solid.
 
 ## Menu expansion
 
@@ -246,3 +248,75 @@ First identify the agent, model, connection and exact message. Check whether the
 For display issues check Appearance for themes, fonts, text size and glass effects. Chat & navigation controls message details, shortcuts and layout. A solid menu can be a device fallback.
 For recovery, open Settings → Data & recovery. Project checkpoints help restore project files. Backups concern the supported environment. Protection contains safeguards against accidental data loss. Confirm which data and which host are involved before choosing a recovery method.
 For connection problems distinguish the IDE bridge, the agent process and the provider. A working terminal does not establish that the model is authenticated. Check About & help for app information, updates and troubleshooting. Avoid recommending a reset or reinstall as a first step. Check what a backup includes before removing any data.
+
+
+## Repeated microphone beeps in Edith
+On Android 13 and later, Edith asks compatible speech services to keep listening across pauses for the wake phrase and follow-up replies. Some services still beep each time they restart. To stop listening for the wake phrase, go to **Settings → Edith → Wake Edith → Trigger** and choose **Button / tile / headset**.
+
+Under **Edith → Listening & sending → Follow-up**, set **After Edith speaks, listen for your reply** to **Never** to stop automatic follow-ups. **Tones when the microphone opens and closes** controls only Edith’s own sounds. Android’s speech service can still play its own tone.
+
+## Read a PDF and ask about a page
+
+Open a PDF attachment or choose **View in Antitox Code** in Files. Scroll vertically across page breaks. Tap the page counter, type a page number or drag the slider and tap **Go**. You can also use **Previous** and **Next**. Antitox Code remembers your page on this phone.
+
+Tap the sliders at the top to open **Reading mode**. Choose **Continuous vertical** or **Single page** for horizontal swipes. Choose **Original**, **Sepia** or **Night** under **Page color**. These choices apply to future PDFs on this device.
+
+On Android 15 or later, tap the search icon, enter text and tap **Find next**. Search highlights the results on one page at a time and wraps at the end.
+
+Tap **Ask about page** to share an image of a page. Pinch to zoom and pan to use **Ask about visible area**. Tap the crop icon (**Select area**) and drag over one page for a precise region. Drag again to adjust, then tap **Ask about selection**. Review the image before sending. Page colors and search highlights stay out of the export.
+
+Use the external reader button for password-protected files, unsupported documents or files larger than 256 MB.
+
+## Share into a chat
+
+From Gallery, Files or another app, share text, links or files to Antitox Code. Choose **Add to chat**. Edit the message, choose the current conversation, search by chat or project, or pick an agent for a new chat. Choosing a chat starts copying attachments to its host. Review the chips and message in the composer, then send. Existing draft text stays above the shared text.
+
+## Listen to an audio file
+
+Tap a voice attachment or choose **Play in Antitox Code** for an audio file in Files. Tap the player title to expand it. Drag it vertically to move it. Scrub, skip ten seconds or change speed during playback. Use the notification to pause or close background playback. A paused player closes after five minutes.
+
+For a local file, **Ask AI** and **Transcribe** prepare a share for review. Transcribe asks your chosen agent and requires a model or tool that can read audio. For streamed audio, open the file through Files for those actions.
+
+## Record and recover voice notes
+
+Open **+ → Voice notes → Record** and allow microphone access. Recording continues with the screen locked. Pause, resume, save or discard from the notification or Voice notes. The voice attachment mic also uses this recorder. Dictation and live calls stay separate. Each recording stops at 8 MB.
+
+Saved and attached recordings stay in Voice notes on this device until deleted. Choose **Attach or save** to pick a chat or folder. Play a note to request transcription from an agent. After interruption, check Voice notes for recovered AAC audio. Only frames already written can be recovered. Keep the original until drafts and queued messages have been delivered.
+
+## Review a Mini App chat request
+
+**Prepare chat drafts** lets a Mini App propose text and files. Review the request, choose a conversation and check the composer. **Request an agent reply** separately allows an approved question in your current supported chat. Check the agent, conversation and question before tapping **Ask once**. This can use paid tokens. Review the answer for private information before tapping **Share reply**. Cancel to keep the answer out of the Mini App. Change permissions in the Mini App’s App info.
+
+## Quick actions and Screenshot & ask
+
+Add Antitox Code’s **Quick actions** tile in Android Quick Settings. Open it, then choose what the tile opens. To change it later, use **+ → Quick actions** in chat or long-press the Edith orb and choose **Quick actions**. Voice notes opens the recorder without starting the microphone.
+
+Use **Screenshot & ask** on an unlocked phone with Android 11 or later and the Antitox Code Android Automation accessibility service already active. Check the preview before choosing **Add to chat**. Protected windows may be blank or unavailable. Without that service, take an Android screenshot and share it to Antitox Code.
+
+## Add a Mini App or voice shortcut to a widget
+
+Add the **Quick actions** widget from the launcher. Choose individual Mini Apps, **Voice notes** or **Quick actions** in its setup. Move frequent buttons to the front. Resize the widget to fit more buttons. Reconfigure after renaming or removing a Mini App. Buttons open the selected destination and never grant permissions.
+
+## Start a chat from a preset
+
+In a non-cloud chat, select the intended model, project and agent permissions. Tap **+ → Chat presets → Create from current chat**. Name it, add instructions and optional tool preferences, and save. Remove a model, project or permission requirement with its × to follow the current choice. Tool preferences are visible instructions. They do not grant or revoke tool access.
+
+Choose **Use → Open draft** or **Add to chat → Use a chat preset** when sharing. This selects the saved project and model for a new chat. Check the draft and send it yourself. If the host or required permissions differ, reconnect or review the controls first. Presets stay on this device. Choose **Pin** for a launcher shortcut or add a preset to the Quick actions widget.
+
+## Queue a message while disconnected
+
+With the message queue and persistence enabled, type a regular message in an offline chat and tap the queue button. **Notify when ready** is selected initially. Choose **Manual** for no notification or **Send automatically** to allow delivery when this chat is ready. Automatic delivery can use model credits and tools. Slash commands require a connection.
+
+The queue uses the original chat, host, project, model and permission mode. Keep Antitox Code running and the chat selected for automatic delivery or notification. Open **+ → Offline messages** to find pending messages. After a restart, review the queue and use the arrow beside a message to send. Check the transcript before retrying an unconfirmed delivery. Return to the original project and model if they have changed. A queued copy of a file not yet uploaded must fit the queue’s 8 MB encoded media limit. Keep original voice notes and project files available.
+
+If a new chat disappeared before its first send, open an idle chat with the same agent, host and project and an empty queue. In **+ → Offline messages**, choose **Recover here**. This moves the message to that chat’s queue with its current model and permission mode. Review and send manually. An unconfirmed send must be resolved in its original chat.
+
+Tap an incoming screenshot to inspect it at full size. In **Add to chat**, uncheck any files you want to leave out before selecting a destination. The same selection applies to chat presets.
+
+For a Mini App question in Codex, close any open side conversation first. The temporary question runs read-only and stops if it needs an approval. Use a reviewed draft for tasks that need tools or changes. Stay on the Mini App page while waiting for the reply.
+
+When adding many images, Antitox Code keeps up to 16 MB of encoded previews in a draft. It copies additional resized images as file attachments to the chosen host. For a model that needs images directly, send smaller batches. If the destination changes while files are waiting, return to the intended host and retry any failed chips.
+
+Search Settings for **Pin Quick actions** or **Pin Voice notes** to add a single launcher shortcut. Pinning does not start the microphone or take a screenshot.
+
+For a diagram or paragraph, tap **Select area**, drag across the page and tap **Ask about selection**. Drag again to adjust the selection. The reader renders that area from the PDF and shows the image before sharing.

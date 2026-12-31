@@ -58,6 +58,7 @@ class IntelliApplication : Application(), coil.ImageLoaderFactory, androidx.work
      */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        if (pdfWorker) return
         if (waitingForAlpha) return
         @Suppress("DEPRECATION")
         val keep = when {
@@ -82,8 +83,15 @@ class IntelliApplication : Application(), coil.ImageLoaderFactory, androidx.work
         }
     }
 
+    private val pdfWorker by lazy {
+        val process = if (android.os.Build.VERSION.SDK_INT >= 28) Application.getProcessName()
+            else runCatching { java.io.File("/proc/self/cmdline").readText().substringBefore('\u0000') }.getOrNull()
+        process?.endsWith(":pdf_reader") == true || android.os.Process.myUid() % 100000 in 99000..99999
+    }
+
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
+        if (pdfWorker) return
         // before anything can start WebView: the folder it keeps its data in, so an old Intelli process that is stuck
         // closing (still holding WebView's lock) can't make WebView fail to start
         ai.intelli.ui.browser.WebViewDataDir.choose(this)
@@ -99,6 +107,7 @@ class IntelliApplication : Application(), coil.ImageLoaderFactory, androidx.work
         // ("Start(69) or End(34) is out of range"). Off before any Compose code loads; plain select / copy stay.
         androidx.compose.foundation.ComposeFoundationFlags.isSmartSelectionEnabled = false
         super.onCreate()
+        if (pdfWorker) return
         // a crash opens the crash screen (with the report) instead of the app just vanishing
         ai.intelli.crash.CrashHandler.install(this)
         // the crash screen's own process needs none of the startup below

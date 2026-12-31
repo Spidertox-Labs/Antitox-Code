@@ -61,6 +61,7 @@ import ai.intelli.i18n.L
  */
 @Composable
 fun EdithPanel(onTalk: () -> Unit, onNoticeAction: (String) -> Unit, floating: Boolean = false) {
+    val captureContext = androidx.compose.ui.platform.LocalContext.current
     val close = { EdithController.panelOpen.value = false }
     BackHandler(onBack = close)
     val scope = rememberCoroutineScope()
@@ -137,6 +138,10 @@ fun EdithPanel(onTalk: () -> Unit, onNoticeAction: (String) -> Unit, floating: B
 
             // ---- the switches the user pinned (edit them in quick settings)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                EdithQuickChip(L.capture.quickActions, L.capture.orbActions, false) {
+                    close()
+                    captureContext.startActivity(ai.intelli.ui.homescreen.QuickCapture.intent(captureContext))
+                }
                 pins.forEach { QuickSwitchChip(it) }
                 EdithQuickChip(L.common.more, L.edith.panel.settings, false) { EdithController.quickSettingsOpen.value = true }
             }

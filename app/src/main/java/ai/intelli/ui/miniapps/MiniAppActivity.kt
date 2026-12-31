@@ -479,7 +479,11 @@ open class MiniAppActivity : SafeComponentActivity(), MiniAppHost {
 
     override fun onPause() {
         super.onPause()
-        if (::page.isInitialized) { page.emit("lifecycle", "pause"); wasPaused = true }
+        if (::page.isInitialized) {
+            page.pauseChatRequest()
+            page.emit("lifecycle", "pause")
+            wasPaused = true
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -532,6 +536,7 @@ open class MiniAppActivity : SafeComponentActivity(), MiniAppHost {
 
                 if (showDevMenuButton) DevBubble()
 
+                ai.intelli.ui.components.AudioOverlay()
                 dialogs.lastOrNull()?.let { d -> NativeDialogHost(d) }
                 // an agent's / Edith's / a mini app's question that only the user may answer (UserConfirm)
                 ai.intelli.ui.components.UserConfirmHost()

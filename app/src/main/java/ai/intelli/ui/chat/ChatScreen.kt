@@ -1040,6 +1040,15 @@ fun ChatScreen(
             ai.intelli.data.audio.ChatReadAloud.stop()
         }
     }
+    val sharedDraft by viewModel.sharedDraft.collectAsState()
+    LaunchedEffect(sharedDraft, windowVisible, activeDraftKey, activeConversationKey, conversationKey, draftKey) {
+        val draft = sharedDraft ?: return@LaunchedEffect
+        if (windowVisible && draftKey == activeDraftKey && conversationKey == activeConversationKey &&
+            draft.key.chat == conversationKey && viewModel.consumeShare(draft) && draft.text.isNotEmpty()) {
+            inputState.setTextAndPlaceCursorAtEnd(listOf(inputState.text.toString(), draft.text)
+                .filter { it.isNotEmpty() }.joinToString("\n\n"))
+        }
+    }
     // A setup failure didn't reach the agent. Return the unsent text without overwriting new typing.
     if (teamDm != null && teamDm.finished &&
         (teamDm.nativeId == null || teamDm.confirmed(conversationKey, screenFeedState.value.messages))) {
@@ -1790,7 +1799,7 @@ fun ChatScreen(
     val canChooseProject = newChatEmpty && currentConv?.isEmptyDraft(messages, handoff) != false && !isReadOnlyChat && !isLoadingConversation &&
         !isRunningOrStreaming && voiceCallItems.isEmpty() && (listedConversation == null || currentConv?.id == newChatDraftId)
     val header: @Composable () -> Unit = {
-        if (!inputExpanded) ChatHeaderBand { backdrop ->
+        if (!inputExpanded) ChatHeaderBand(fallbackBrush = conversationHeaderFade(newChatEmpty && voiceCallItems.isEmpty())) { backdrop ->
             val chat = currentConv
             val displayedChatTitle = listOfNotNull(listedConversation?.title, chat?.title)
                 .firstOrNull { it.isNotBlank() && it != "New Chat" && it != "Conversation" }
@@ -1807,6 +1816,8 @@ fun ChatScreen(
             val shortcuts = eligibleHeaderItems(chatHeaderItems, onNavigateToNotes != null, onNavigateToFiles != null, isInFloatingWindow)
             ChatHeader(
                 title = displayedChatTitle, project = displayedProjectName, canChooseProject = canChooseProject,
+                folderDraft = chat?.takeIf { newChatEmpty && !it.readOnly && it.id.isNotBlank() &&
+                    (it.parentConversationId == null || it.parentConversationId == it.id) },
                 pinTarget = chat?.takeIf { !newChatEmpty && !it.readOnly && !isInFloatingWindow },
                 menuTarget = (listedConversation ?: chat)?.takeIf {
                     !newChatEmpty && it.id.isNotBlank() && ai.intelli.ui.drawer.conversationHasActions(it)
@@ -2636,6 +2647,15 @@ fun ChatScreen(
                 agent = currentConv?.agent ?: newChatAgent,
                 queueEnabled = viewModel.messageQueue.settings.collectAsState().value.enabled
             ),
+            onQueueOffline = { text, mode ->
+                val original = activeConversationKey
+                viewModel.queueOffline(text, mode)
+                if (activeConversationKey == original && inputState.text.toString() == text) {
+                    viewModel.clearDraft(activeDraftKey)
+                    inputState.clearText()
+                    inputExpanded = false
+                }
+            },
             onSendMessage = { text ->
                 sideQuestionText(text)?.let { question ->
                     if (viewModel.openSideQuestion(question)) {
@@ -3488,11 +3508,16 @@ fun ChatScreen(
                                             .fillMaxWidth()
                                             .padding(horizontal = 20.dp, vertical = 2.dp)
                                     ) {
-                                        ThinkingAccordion(
-                                            thoughtText = feedItem.thoughtText,
-                                            durationMs = feedItem.durationMs,
-                                            isStreaming = feedItem.isStreaming
-                                        )
+                                        CompositionLocalProvider(
+                                            LocalFeedItem provides feedItem.key,
+                                            LocalFeedIsland provides feedItem.key
+                                        ) {
+                                            ThinkingAccordion(
+                                                thoughtText = feedItem.thoughtText,
+                                                durationMs = feedItem.durationMs,
+                                                isStreaming = feedItem.isStreaming
+                                            )
+                                        }
                                     }
                                 }
                                 is ChatFeedItem.AssistantBlock -> {
@@ -3517,11 +3542,9 @@ fun ChatScreen(
                                                 onSkipChoices = if (isTool) { { toolCall, responses -> viewModel.skipUserChoices(toolCall, feedItem.messageId, responses) } } else null
                                             )
                                         }
-                                        // The chat's text selection (feedselect): text, code and details blocks flow
-                                        // together across blocks and messages; a tool card is an island of its own (a
-                                        // selection in the reply skips it, one started in it stays in it); thinking,
-                                        // media and the rest take no part.
-                                        val island = feedItem.block is MarkdownBlock.AgentTool
+                                        // Only reply text flows across rows. ThinkingAccordion registers its
+                                        // body inside its own island once the individual thought has finished.
+                                        val island = isTool || feedItem.block is MarkdownBlock.AgentThought
                                         CompositionLocalProvider(
                                             LocalRevealBlock provides reveal,
                                             ai.intelli.ui.components.LocalWorkStep provides if (feedItem.block.isWork) {
@@ -3625,13 +3648,16 @@ fun ChatScreen(
         }
     }
 
+    val folderActions = ai.intelli.ui.drawer.rememberFolderActions(viewModel, snackbarHostState, newChat)
     CompositionLocalProvider(
+        ai.intelli.ui.drawer.LocalFolderActions provides folderActions,
         LocalFileLinkHandler provides fileLinkHandler,
         ai.intelli.ui.components.LocalChatWorkspace provides currentConv?.workspaceUri?.takeIf { it.isNotBlank() }?.let { ai.intelli.data.remote.HostFileUri.toPath(it) },
         androidx.compose.ui.platform.LocalUriHandler provides safeUriHandler,
         ai.intelli.ui.components.LocalSnackbarHostState provides snackbarHostState
     ) {
         EtaSurface(LocalChatScheme.current) {
+            if (windowVisible) ai.intelli.ui.drawer.FolderDialogs(folderActions)
             val settingsSlide = LocalDrawerSlide.current.takeIf { navigation.pane == ai.intelli.AppViewMode.CHAT }
             // Keep the same glass backing until Settings actually covers the drawer.
             val settingsCoverPage = settingsSlide?.covered ?: showSettingsDialog
@@ -3814,7 +3840,7 @@ fun ChatScreen(
         ai.intelli.ui.claude.ClaudeContextDropdown(showClaudeContext, viewModel.claudeBackend) { showClaudeContext = false }
     }
 
-    SideQuestionSheet(viewModel.sideQuestions, currentConv, windowVisible)
+    SideQuestionSheet(viewModel.sideQuestions, currentConv, windowVisible, chatFontScale)
 
     if (windowVisible && showAccountsDialog) {
         ai.intelli.ui.agents.AccountsDialog(
@@ -4157,13 +4183,6 @@ fun ChatScreen(
         )
     }
 
-    ai.intelli.ui.components.ComposerAttachmentMenu(
-        onPickImage = { photoPickerLauncher.launch("image/*") },
-        onTakePhoto = onTakePhotoClick,
-        onPickFile = { filePickerLauncher.launch("*/*") },
-        onPickFromFiles = { showAttachFromFiles = true }
-    )
-
     // Attachment Selector Bottom Sheet
     if (windowVisible && showAttachmentSelector) {
         AttachmentSelectorBottomSheet(
@@ -4465,14 +4484,19 @@ fun ChatScreen(
         }
     }
 
-    // Bottom-Level SnackbarHost (Renders above all drawers, sidebar, dialogs, and scaffolds with Open button)
+    // Keep Undo reachable without covering the drawer search dock or Send.
+    val undoClearance = if (snackbarHostState.currentSnackbarData?.visuals is ai.intelli.ui.drawer.FolderNotice) {
+        if (drawerState.revealed) 56.dp else with(LocalDensity.current) {
+            (overlaysForSettings?.inputHeightPx ?: 0).toDp().coerceIn(88.dp, 200.dp)
+        }
+    } else 0.dp
     SnackbarHost(
         hostState = snackbarHostState,
         modifier = Modifier
             .align(Alignment.BottomCenter)
             .navigationBarsPadding()
             .windowInsetsPadding(pageImeTarget())
-            .padding(bottom = ai.intelli.ui.components.LocalBottomSpace.current)
+            .padding(bottom = ai.intelli.ui.components.LocalBottomSpace.current + undoClearance)
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .zIndex(99999f)
     ) { data ->

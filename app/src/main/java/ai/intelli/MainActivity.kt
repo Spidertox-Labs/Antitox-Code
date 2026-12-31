@@ -1136,6 +1136,25 @@ class MainActivity : ComponentActivity() {
                                 incomingFiles?.let { items ->
                                     ai.intelli.ui.files.IncomingShareDialog(
                                         items = items,
+                                        vm = chatViewModel,
+                                        onChat = { agent, chat, prompt, selected ->
+                                            if (agent in chatViewModel.enabledAgents.value && chatViewModel.sharedDraft.value == null) {
+                                                if (chat == null) {
+                                                    nav.rememberMainChat()
+                                                    nav.open(AppViewMode.CHAT)
+                                                    nav.drawer.closeForChat()
+                                                    ai.intelli.ui.teams.TeamsNav.closeMainChat()
+                                                    chatViewModel.startNewChat(agent)
+                                                } else {
+                                                    nav.selectHistoryChat(chat.id, agent)
+                                                }
+                                                val id = chat?.id ?: chatViewModel.currentConversation.value?.takeIf { it.agent == agent }?.id
+                                                if (id != null) {
+                                                    chatViewModel.stageShare(agent, id, selected, prompt)
+                                                    ai.intelli.data.files.IncomingShare.clearIf(items)
+                                                }
+                                            } else ai.intelli.ui.components.AppToastHelper.showToast(ai.intelli.i18n.L.capture.chatUnavailable, ai.intelli.ui.components.ChatToastType.INFO)
+                                        },
                                         onOpenInEditor = { item -> openIncomingInEditor(item) },
                                         onPreviewMarkdown = { item -> item.uri?.let { chatViewModel.loadMarkdownFromUri(context, it) } },
                                         onOpenSavedInIde = { path, name, size ->
@@ -1163,6 +1182,16 @@ class MainActivity : ComponentActivity() {
 
                                 // Floating Video Player Overlay for active background/in-app playback controls
                                 ai.intelli.ui.components.FloatingVideoPlayerOverlay()
+                                ai.intelli.ui.components.AudioOverlay()
+                                ai.intelli.ui.components.VoiceNoteLibrary()
+                                ai.intelli.ui.components.OutboxHost(chatViewModel) { key ->
+                                    nav.selectHistoryChat(key.chat, key.agent)
+                                }
+                                ai.intelli.ui.chat.PresetHost(chatViewModel) {
+                                    nav.open(AppViewMode.CHAT)
+                                    nav.drawer.closeForChat()
+                                    ai.intelli.ui.teams.TeamsNav.closeMainChat()
+                                }
 
                                 // Edith: voice orb (only when Edith is turned on in Settings)
                                 ai.intelli.ui.edith.EdithOverlay()
@@ -1477,6 +1506,7 @@ class MainActivity : ComponentActivity() {
         val uris = fileUris.filter { ai.intelli.data.files.IncomingUriGuard.allowed(this, intent, it) }
         if (uris.size < fileUris.size) ai.intelli.data.files.IncomingUriGuard.toastRefused(this)
         if (fileUris.isNotEmpty() && uris.isEmpty()) return
+        incomingFileJob?.cancel()
         if (uris.isEmpty()) {
             if (action == Intent.ACTION_SEND) {
                 val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
@@ -1484,7 +1514,6 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        incomingFileJob?.cancel()
         incomingFileJob = lifecycleScope.launch {
             val items = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 uris.map { share.describe(this@MainActivity, it, intent.type) }
@@ -1525,7 +1554,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-            share.offer(items)
+            val caption = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.takeIf { it.isNotBlank() && action != Intent.ACTION_VIEW }
+            share.offer(if (caption == null) items else items + share.textItem(caption, null))
         }
     }
 
